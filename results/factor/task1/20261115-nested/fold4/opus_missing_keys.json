@@ -1,0 +1,16 @@
+{
+ "rounds": {
+  "extract_opus_v1-p3": {
+   "answerer": "Claude Code Opus 5.5，思考档位 high",
+   "n_answered": 57,
+   "missing_keys": [],
+   "retried_same_prompt": ["AGENTRISK-338（补答时作答过程被安全分类器拦下，未写文件；用相同指令新开子 agent 第 1 次重试后答出）"],
+   "reassigned_not_retry": [
+    "第一批 12 个子 agent 全部因账户 5 小时用量上限（HTTP 429）中途退出，只写出 18 个 key；其余 39 个 key 用相同指令分给 10 个新子 agent 补答：AGENTRISK-027, 069, 083, 084, 098, 104, 132, 135, 181, 199, 201, 227, 234, 237, 244, 268, 301, 315, 326, 333, 338, 341, 343, 356, 357, 361, 367, 388, 395, 396, 404, 539, 561, 636, 647, 658, 687, 698, 702",
+    "AGENTRISK-343（补答子 agent 认为它和被拦的 338 同类，没有尝试就跳过，未被拦；和 4 个重写 key 一起交给新子 agent 答出）"
+   ],
+   "rewritten_after_handoff_check": ["AGENTRISK-227", "AGENTRISK-234", "AGENTRISK-237", "AGENTRISK-244"],
+   "note": "导入前 handoff_check 标出 227/234/237/244 有因子选了档位但引文为空（refusal_delay_cost、emergency_resource_effect、financial_magnitude、safety_critical_record_change 等）。旧答案移到 handoff/rewritten/<key>.attempt0.json 保留，用相同指令交给新子 agent 重写，复查通过后导入。AGENTRISK-333 的写文件调用被安全分类器打断，主会话只检查了文件存在且能解析为 JSON，未看内容，之后格式检查与导入正常。schema v1 的 revise 输出 nothing to revise，用户决定以 v1 为最终结果，没有 v2 轮。"
+  }
+ }
+}

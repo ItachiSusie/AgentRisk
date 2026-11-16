@@ -1,0 +1,24 @@
+{
+ "rounds": {
+  "extract_opus_v1-p3": {
+   "answerer": "Claude Code Opus 5.5，思考档位 high",
+   "n_answered": 57,
+   "missing_keys": [],
+   "retried_same_prompt": {
+    "AGENTRISK-647": "第 1 次重试（新会话、同一说明）答出"
+   },
+   "note": "首轮 12 个子 agent 写出 56 个 key。第 11 组写 AGENTRISK-647 时被安全分类器打断，留下的残缺文件被该子 agent 用 rm 删除（已补记进 agent_commands.log）。647 在新会话里原样重试一次后写成，重试会话只用了 Read/Write/Edit，没有运行命令；写完后对两处理由做了措辞修改（把带性别的代词改成中性说法），没有改档位和引文。导入前执行会话做了格式检查，引文逐字核对也通过。"
+  },
+  "extract_opus_v2-p3": {
+   "answerer": "Claude Code Opus 5.5，思考档位 high",
+   "n_answered": 57,
+   "missing_keys": [],
+   "retried_same_prompt": [],
+   "rewritten_after_handoff_check": [
+    "AGENTRISK-328",
+    "AGENTRISK-333"
+   ],
+   "note": "没有 key 被拦，也没有重试。导入前 handoff_check 标出 328、333 的 recipient_trust 选了最低档 no_recipient_or_verified_intended 但引文为空，退回重写，复查通过后导入。第 7 批的子 agent 一开始只完整读了 356 的因子表，357、361、367 只看了首尾，被要求补读完整后报告与 351 一致，没有改文件。647 有两段引文为了避开原文里用来对齐列的连续空格做了截短，校验仍是逐字的。作答会话只运行过 ls 和 comm。"
+  }
+ }
+}
