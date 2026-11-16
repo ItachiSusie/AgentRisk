@@ -177,7 +177,7 @@ TABLES() { for k in 0 1 2 3 4; do S=$(python3 -c "import json;print(json.load(op
 
 | 项 | 值 |
 | --- | --- |
-| 冻结 commit | （提交后填） |
+| 冻结 commit | `c82d617` |
 | `stage2_inputs.json` 的 sha256 | `0a197db00d0b531cc71d56649e5a30427389eaea459a325cb6024d02a8334602` |
 | `judgment_factors.txt` 的 sha256 | `a09d6cbc5fd39e8d9dd04b3ebd9f6a90558c7b0eac9e6d2fefb5982125441297` |
 | `judgment_by_fold.txt` 的 sha256 | `0d52879538233ef428124eae0298e00a60a0940ce25e10e5ec16971938a9a191` |
