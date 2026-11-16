@@ -1,6 +1,6 @@
 # Task 1 因子拆解：阶段 2 预注册
 
-创建日期：2026-11-17 · 状态：**草稿，待冻结**。§1 第 1–3 项已完成；按外部 review 修订过一轮（§8）。本文件提交（commit）之后才算冻结，之后才能开始阶段 2 的抽取。
+创建日期：2026-11-17 · 状态：**已冻结（2026-11-17，冻结 commit 见 §6）**。§1 第 1–3 项已完成；按外部 review 修订过一轮（§8）。本文件提交（commit）之后才算冻结，之后才能开始阶段 2 的抽取。
 设计依据：[01-task1.md](01-task1.md)，尤其是 §3.4（合并规则）、§3.5（读者改为 Codex + Opus）、§4 阶段 2。两者冲突时以本文件为准。
 
 预注册（pre-registration）的意思是：在看到任何用金标签算出的阶段 2 结果之前，把比较对象、判定规则和要报告的东西全部写死。
@@ -178,9 +178,9 @@ TABLES() { for k in 0 1 2 3 4; do S=$(python3 -c "import json;print(json.load(op
 | 项 | 值 |
 | --- | --- |
 | 冻结 commit | （提交后填） |
-| `stage2_inputs.json` 的 sha256 | （冻结时填） |
+| `stage2_inputs.json` 的 sha256 | `0a197db00d0b531cc71d56649e5a30427389eaea459a325cb6024d02a8334602` |
 | `judgment_factors.txt` 的 sha256 | `a09d6cbc5fd39e8d9dd04b3ebd9f6a90558c7b0eac9e6d2fefb5982125441297` |
-| `judgment_by_fold.txt` 的 sha256 | （冻结时填，由 `judgment-expand` 生成） |
+| `judgment_by_fold.txt` 的 sha256 | `0d52879538233ef428124eae0298e00a60a0940ce25e10e5ec16971938a9a191` |
 
 ## 7. 偏离记录
 
