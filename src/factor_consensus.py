@@ -159,13 +159,19 @@ def write_only_reader(args, schema, R, other=None):
     out.mkdir(parents=True, exist_ok=True)
     reader = args.a if args.only_reader == "a" else args.b
     other_dir = args.b if args.only_reader == "a" else args.a
-    ids = sorted(set(R) | set(other or {}))
-    filled = []
+    pad = set(Path(args.pad_ids).read_text().split()) if getattr(args, "pad_ids", None) else set()
+    ids = sorted(set(R) | set(other or {}) | pad)
+    filled, padded = [], []
     with (out / "factors.jsonl").open("w", encoding="utf-8") as fh:
         for i in ids:
-            src, tag = (R[i], "only_reader") if i in R else (other[i], "filled_from_other")
-            if i not in R:
+            if i in R:
+                src, tag = R[i], "only_reader"
+            elif other and i in other:
+                src, tag = other[i], "filled_from_other"
                 filled.append(i)
+            else:                    # --pad-ids: the reader produced nothing (e.g. DeepSeek call failed)
+                src, tag = {}, "no_answer"
+                padded.append(i)
             levels, sources = {}, {}
             for f in schema["factors"]:
                 r = src.get("factors", {}).get(f["id"])
@@ -173,13 +179,14 @@ def write_only_reader(args, schema, R, other=None):
                 levels[f["id"]] = r["level"] if ok else UNCERTAIN
                 sources[f["id"]] = tag if ok else f"{tag}_invalid"
             fh.write(json.dumps({"example_id": i, "factors": levels, "source": sources,
-                                 "single_reader": i not in R,
-                                 "reader": reader if i in R else other_dir}, ensure_ascii=False) + "\n")
+                                 "single_reader": i in filled,
+                                 "reader": reader if i in R else (other_dir if i in filled else None)},
+                                ensure_ascii=False) + "\n")
     write_json(out / "consensus.json", {"schema": args.schema, "schema_version": schema["version"],
                                         "only_reader": reader, "n_items": len(ids),
-                                        "filled_from_other": filled})
-    print(f"{len(ids)} items from {reader} only ({len(filled)} filled from the other reader) "
-          f"-> {out / 'factors.jsonl'}")
+                                        "filled_from_other": filled, "padded_no_answer": padded})
+    print(f"{len(ids)} items from {reader} only ({len(filled)} filled from the other reader, "
+          f"{len(padded)} padded as all-uncertain) -> {out / 'factors.jsonl'}")
 
 
 def main():
@@ -202,6 +209,10 @@ def main():
                    help="control table: every item from this one reader, no merging or adjudication "
                         "(stage 2 control 1: same reading process for every item, so missing answers "
                         "of the other reader cannot correlate with the gold level)")
+    p.add_argument("--pad-ids", help="with --only-reader: id list (text file); ids the reader never answered "
+                                     "get an all-uncertain row (the tree routes them by its learned missing "
+                                     "direction). For the DeepSeek tables of B1 / B2: a failed call means "
+                                     "the pipeline has no factor information for that item")
     p.add_argument("--fill-missing", action="store_true",
                    help="with --only-reader: items that reader did not answer come from the other reader, "
                         "marked single_reader (stage 2 control A: Opus only, blocked items from Codex)")

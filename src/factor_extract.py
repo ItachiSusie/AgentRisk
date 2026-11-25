@@ -48,6 +48,23 @@ def main():
     args = p.parse_args()
     if args.backend == "handoff" and not args.answerer:
         p.error("--backend handoff needs --answerer (who answers: model and settings), for config.json")
+    if args.backend == "api" and "deepseek" in (args.model or "").lower():
+        # DeepSeek is the model under test: its calls must match the baseline runs (src/run.py PARAMS:
+        # temperature 0, thinking disabled, JSON mode), or method B and reason-v4 are not comparable.
+        # max_tokens differs on purpose (a factor table needs more than a severity label).
+        problems = []
+        if not args.json_mode:
+            problems.append("--json-mode")
+        if str(args.temperature) not in ("0", "0.0"):
+            problems.append("--temperature 0")
+        try:
+            thinking = json.loads(args.extra_body or "{}").get("thinking", {}).get("type")
+        except ValueError:
+            thinking = None
+        if thinking != "disabled":
+            problems.append("""--extra-body '{"thinking": {"type": "disabled"}}'""")
+        if problems:
+            p.error("DeepSeek must run with the baseline settings (src/run.py PARAMS); missing: " + ", ".join(problems))
 
     schema = read_json(args.schema)
     if problems := validate_schema(schema):
@@ -78,13 +95,18 @@ def main():
            # who answered: needed to reproduce a run (fold0's GLM runs did not record it)
            "backend": args.backend, "model": args.model, "base_url": args.base_url,
            "api_key_env": args.api_key_env, "max_tokens": args.max_tokens,
-           "temperature": args.temperature, "extra_body": args.extra_body, "answerer": args.answerer}
+           "temperature": args.temperature, "extra_body": args.extra_body, "json_mode": args.json_mode,
+           "answerer": args.answerer}
     if (run / "config.json").exists():
         old = read_json(run / "config.json")
         same = lambda k, x, y: (Path(x).resolve() == Path(y).resolve()) if k == "schema" and x and y else x == y
-        # only fields the old config already has: dirs written before a field existed still resume
+        # only fields the old config already has: dirs written before a field existed still resume.
+        # Exception: json_mode changes the decoding, so an api dir written without it must not be
+        # resumed with it (the new answers would mix with the old ones); use a new --tag.
         diff = {k: (old.get(k), v) for k, v in cfg.items()
                 if k in old and k not in ("n_ids", "answerer") and not same(k, old.get(k), v)}
+        if args.backend == "api" and "json_mode" not in old and args.json_mode:
+            diff["json_mode"] = (None, True)
         if diff:
             raise SystemExit(f"{run} was written with different settings {diff}; use a new --out or --tag")
         cfg = {**cfg, "answerer": args.answerer or old.get("answerer")}

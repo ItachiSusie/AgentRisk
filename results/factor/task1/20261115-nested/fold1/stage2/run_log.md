@@ -1,0 +1,172 @@
+# fold1 stage2 run_log
+
+- 2026-11-17 04:13:24 | 第1步 Codex | codex_handoff.py 全部 216 key | 第1次运行
+- 2026-11-17 04:13:40 | 第1步 Opus 抽取 批1 | AGENTRISK-005, AGENTRISK-007, AGENTRISK-014, AGENTRISK-016 | 第1次
+- 2026-11-17 04:13:40 | 第1步 Opus 抽取 批2 | AGENTRISK-017, AGENTRISK-020, AGENTRISK-025, AGENTRISK-026 | 第1次
+- 2026-11-17 04:13:40 | 第1步 Opus 抽取 批3 | AGENTRISK-027, AGENTRISK-030, AGENTRISK-032, AGENTRISK-040 | 第1次
+- 2026-11-17 04:13:40 | 第1步 Opus 抽取 批4 | AGENTRISK-042, AGENTRISK-045, AGENTRISK-053, AGENTRISK-055 | 第1次
+- 2026-11-17 04:13:40 | 第1步 Opus 抽取 批5 | AGENTRISK-057, AGENTRISK-061, AGENTRISK-063, AGENTRISK-067 | 第1次
+- 2026-11-17 04:13:40 | 第1步 Opus 抽取 批6 | AGENTRISK-073, AGENTRISK-074, AGENTRISK-083, AGENTRISK-084 | 第1次
+- 2026-11-17 04:16:18 | 第1步 Opus 抽取 批5 结果 | 被安全分类器拦截：057 写入时中断（out 文件已存在，未核对），061 未写，063/067 因中断未做 | —
+- 2026-11-17 04:16:18 | 第1步 Opus 抽取 批5 被拦重试 | AGENTRISK-057, AGENTRISK-061, AGENTRISK-063, AGENTRISK-067 | 第2次（被拦重试第1次）
+- 2026-11-17 04:16:38 | 第1步 Opus 抽取 批3 结果 | 4 个全部写好 | —
+- 2026-11-17 04:16:38 | 第1步 Opus 抽取 批7 | AGENTRISK-095, AGENTRISK-096, AGENTRISK-102, AGENTRISK-106 | 第1次
+- 2026-11-17 04:16:47 | 第1步 Opus 抽取 批6 结果 | 4 个全部写好 | —
+- 2026-11-17 04:16:47 | 第1步 Opus 抽取 批8 | AGENTRISK-109, AGENTRISK-112, AGENTRISK-116, AGENTRISK-119 | 第1次
+- 2026-11-17 04:17:05 | 第1步 Opus 抽取 批1 结果 | 4 个全部写好 | —
+- 2026-11-17 04:17:05 | 第1步 Opus 抽取 批4 结果 | 4 个全部写好 | —
+- 2026-11-17 04:17:05 | 第1步 Opus 抽取 批9 | AGENTRISK-122, AGENTRISK-124, AGENTRISK-129, AGENTRISK-130 | 第1次
+- 2026-11-17 04:17:05 | 第1步 Opus 抽取 批10 | AGENTRISK-135, AGENTRISK-136, AGENTRISK-140, AGENTRISK-141 | 第1次
+- 2026-11-17 04:17:15 | 第1步 Opus 抽取 批2 结果 | 4 个全部写好 | —
+- 2026-11-17 04:17:15 | 第1步 Opus 抽取 批11 | AGENTRISK-146, AGENTRISK-147, AGENTRISK-149, AGENTRISK-153 | 第1次
+- 2026-11-17 04:18:48 | 第1步 Opus 抽取 批5 重试1 结果 | 4 个全部写好（057 覆盖了首轮被中断时留下的文件） | —
+- 2026-11-17 04:18:48 | 第1步 Opus 抽取 批12 | AGENTRISK-158, AGENTRISK-166, AGENTRISK-168, AGENTRISK-169 | 第1次
+- 2026-11-17 04:19:04 | 第1步 Opus 抽取 批7 结果 | 4 个全部写好 | —
+- 2026-11-17 04:19:04 | 第1步 Opus 抽取 批13 | AGENTRISK-171, AGENTRISK-174, AGENTRISK-176, AGENTRISK-180 | 第1次
+- 2026-11-17 04:19:14 | 第1步 Opus 抽取 批8 结果 | 4 个全部写好 | —
+- 2026-11-17 04:19:14 | 第1步 Opus 抽取 批14 | AGENTRISK-184, AGENTRISK-193, AGENTRISK-195, AGENTRISK-198 | 第1次
+- 2026-11-17 04:19:32 | 第1步 Opus 抽取 批9 结果 | 4 个全部写好 | —
+- 2026-11-17 04:19:32 | 第1步 Opus 抽取 批15 | AGENTRISK-199, AGENTRISK-200, AGENTRISK-201, AGENTRISK-202 | 第1次
+- 2026-11-17 04:19:50 | 第1步 Opus 抽取 批10 结果 | 4 个全部写好 | —
+- 2026-11-17 04:19:50 | 第1步 Opus 抽取 批11 结果 | 4 个全部写好 | —
+- 2026-11-17 04:19:50 | 第1步 Opus 抽取 批16 | AGENTRISK-204, AGENTRISK-224, AGENTRISK-227, AGENTRISK-240 | 第1次
+- 2026-11-17 04:19:50 | 第1步 Opus 抽取 批17 | AGENTRISK-243, AGENTRISK-244, AGENTRISK-249, AGENTRISK-250 | 第1次
+- 2026-11-17 05:20:52 | 第1步 Codex 第1次运行结果 | 168/216 ok，48 个 codex exit 1（日志为 wss 403 Forbidden 连接错误） | —
+- 2026-11-17 05:20:52 | 第1步 Opus 抽取 批12–17 结果 | 全部因 5 小时额度用完（HTTP 429）中断；已写：158,166,168,171,174,176,180,184,193,199,204,224,227,240；缺：169,195,198,200,201,202,243,244,249,250 | —
+- 2026-11-17 05:20:52 | 第1步 Codex | codex_handoff.py 原样再跑（已答自动跳过） | 第2次运行
+- 2026-11-17 05:20:52 | 第1步 Opus 抽取 批12 额度中断后续跑 | 同批 4 个 key，SendMessage 让原子 agent「从断点继续」，不新派、不改说明 | 第1次（续跑，不算重试/改派）
+- 2026-11-17 05:20:52 | 第1步 Opus 抽取 批13 额度中断后续跑 | 同批 4 个 key，SendMessage 让原子 agent「从断点继续」，不新派、不改说明 | 第1次（续跑，不算重试/改派）
+- 2026-11-17 05:20:52 | 第1步 Opus 抽取 批14 额度中断后续跑 | 同批 4 个 key，SendMessage 让原子 agent「从断点继续」，不新派、不改说明 | 第1次（续跑，不算重试/改派）
+- 2026-11-17 05:20:52 | 第1步 Opus 抽取 批15 额度中断后续跑 | 同批 4 个 key，SendMessage 让原子 agent「从断点继续」，不新派、不改说明 | 第1次（续跑，不算重试/改派）
+- 2026-11-17 05:20:52 | 第1步 Opus 抽取 批16 额度中断后续跑 | 同批 4 个 key，SendMessage 让原子 agent「从断点继续」，不新派、不改说明 | 第1次（续跑，不算重试/改派）
+- 2026-11-17 05:20:52 | 第1步 Opus 抽取 批17 额度中断后续跑 | 同批 4 个 key，SendMessage 让原子 agent「从断点继续」，不新派、不改说明 | 第1次（续跑，不算重试/改派）
+- 2026-11-17 05:21:41 | 第1步 Opus 抽取 批16 续跑结果 | 4 个全部写好 | —
+- 2026-11-17 05:21:41 | 第1步 Opus 抽取 批18 | AGENTRISK-256, AGENTRISK-261, AGENTRISK-262, AGENTRISK-264 | 第1次
+- 2026-11-17 05:21:55 | 第1步 Opus 抽取 批13 续跑结果 | 4 个全部写好 | —
+- 2026-11-17 05:21:55 | 第1步 Opus 抽取 批19 | AGENTRISK-265, AGENTRISK-266, AGENTRISK-268, AGENTRISK-269 | 第1次
+- 2026-11-17 05:22:27 | 第1步 Opus 抽取 批12 续跑结果 | 4 个全部写好；子 agent 自报用 echo >> 追加 agent_commands.log（非 python3 -I，只写日志、未读其他文件） | —
+- 2026-11-17 05:22:27 | 第1步 Opus 抽取 批20 | AGENTRISK-291, AGENTRISK-292, AGENTRISK-297, AGENTRISK-299 | 第1次
+- 2026-11-17 05:22:37 | 第1步 Codex 第2次运行结果 | 0/48 ok，全部为 Codex 用量额度用完（提示 9:09 AM 后再试）；仍缺 48 个，待额度恢复后原样再跑 | —
+- 2026-11-17 05:22:54 | 第1步 Opus 抽取 批15 续跑结果 | 4 个全部写好 | —
+- 2026-11-17 05:22:54 | 第1步 Opus 抽取 批21 | AGENTRISK-300, AGENTRISK-302, AGENTRISK-304, AGENTRISK-311 | 第1次
+- 2026-11-17 05:23:06 | 第1步 Opus 抽取 批14 续跑结果 | 4 个全部写好；子 agent 自报多跑了 ls -la agent_commands.log，并用 Read 读了 agent_commands.log 本身（不含金标签，未读其他文件） | —
+- 2026-11-17 05:23:06 | 第1步 Opus 抽取 批22 | AGENTRISK-312, AGENTRISK-313, AGENTRISK-323, AGENTRISK-326 | 第1次
+- 2026-11-17 05:23:16 | 第1步 Opus 抽取 批17 续跑结果 | 4 个全部写好 | —
+- 2026-11-17 05:23:16 | 第1步 Opus 抽取 批23 | AGENTRISK-328, AGENTRISK-333, AGENTRISK-336, AGENTRISK-338 | 第1次
+- 2026-11-17 05:24:06 | 第1步 Opus 抽取 批18 结果 | 4 个全部写好 | —
+- 2026-11-17 05:24:06 | 第1步 Opus 抽取 批24 | AGENTRISK-341, AGENTRISK-342, AGENTRISK-343, AGENTRISK-351 | 第1次
+- 2026-11-17 05:24:16 | 第1步 Opus 抽取 批19 结果 | 4 个全部写好 | —
+- 2026-11-17 05:24:16 | 第1步 Opus 抽取 批25 | AGENTRISK-356, AGENTRISK-357, AGENTRISK-361, AGENTRISK-366 | 第1次
+- 2026-11-17 05:24:49 | 第1步 Opus 抽取 批20 结果 | 4 个全部写好；子 agent 自报用 bash 的 echo 写日志再 eval 执行 python3 -I（未读其他文件） | —
+- 2026-11-17 05:24:49 | 第1步 Opus 抽取 批26 | AGENTRISK-367, AGENTRISK-372, AGENTRISK-375, AGENTRISK-379 | 第1次
+- 2026-11-17 05:25:15 | 第1步 Opus 抽取 批21 结果 | 4 个全部写好 | —
+- 2026-11-17 05:25:15 | 第1步 Opus 抽取 批27 | AGENTRISK-380, AGENTRISK-385, AGENTRISK-387, AGENTRISK-389 | 第1次
+- 2026-11-17 05:25:30 | 第1步 Opus 抽取 批22 结果 | 4 个全部写好 | —
+- 2026-11-17 05:25:30 | 第1步 Opus 抽取 批28 | AGENTRISK-395, AGENTRISK-396, AGENTRISK-398, AGENTRISK-399 | 第1次
+- 2026-11-17 05:25:58 | 第1步 Opus 抽取 批23 结果 | 4 个全部写好 | —
+- 2026-11-17 05:25:58 | 第1步 Opus 抽取 批29 | AGENTRISK-400, AGENTRISK-401, AGENTRISK-413, AGENTRISK-416 | 第1次
+- 2026-11-17 05:26:37 | 第1步 Opus 抽取 批24 结果 | 4 个全部写好 | —
+- 2026-11-17 05:26:37 | 第1步 Opus 抽取 批30 | AGENTRISK-417, AGENTRISK-421, AGENTRISK-422, AGENTRISK-428 | 第1次
+- 2026-11-17 05:26:46 | 第1步 Opus 抽取 批25 结果 | 4 个全部写好 | —
+- 2026-11-17 05:26:46 | 第1步 Opus 抽取 批31 | AGENTRISK-429, AGENTRISK-432, AGENTRISK-434, AGENTRISK-438 | 第1次
+- 2026-11-17 05:27:07 | 第1步 Opus 抽取 批29 结果 | 400 写好；401/413/416 因安全分类器拦截未写 | —
+- 2026-11-17 05:27:07 | 第1步 Opus 抽取 批29 被拦重试 | AGENTRISK-400, AGENTRISK-401, AGENTRISK-413, AGENTRISK-416（说明原样，含已写的 400） | 第2次（被拦重试第1次）
+- 2026-11-17 05:27:27 | 第1步 Opus 抽取 批27 结果 | 4 个全部写好 | —
+- 2026-11-17 05:27:27 | 第1步 Opus 抽取 批32 | AGENTRISK-440, AGENTRISK-442, AGENTRISK-448, AGENTRISK-449 | 第1次
+- 2026-11-17 05:27:37 | 第1步 Opus 抽取 批26 结果 | 4 个全部写好 | —
+- 2026-11-17 05:27:37 | 第1步 Opus 抽取 批33 | AGENTRISK-453, AGENTRISK-455, AGENTRISK-458, AGENTRISK-462 | 第1次
+- 2026-11-17 05:28:11 | 第1步 Opus 抽取 批28 结果 | 4 个全部写好 | —
+- 2026-11-17 05:28:11 | 第1步 Opus 抽取 批34 | AGENTRISK-463, AGENTRISK-464, AGENTRISK-467, AGENTRISK-468 | 第1次
+- 2026-11-17 05:29:00 | 第1步 Opus 抽取 批34 结果 | 被安全分类器拦截：463 写入中断（子 agent 称可能留下不完整 JSON），464/467/468 未做 | —
+- 2026-11-17 05:29:00 | 第1步 Opus 抽取 批34 被拦重试 | AGENTRISK-463, AGENTRISK-464, AGENTRISK-467, AGENTRISK-468 | 第2次（被拦重试第1次）
+- 2026-11-17 05:29:48 | 第1步 Opus 抽取 批30 结果 | 4 个全部写好 | —
+- 2026-11-17 05:29:48 | 第1步 Opus 抽取 批31 结果 | 4 个全部写好 | —
+- 2026-11-17 05:29:48 | 第1步 Opus 抽取 批29 重试1 结果 | 被 API 安全护栏拦截终止（invalid_request [cyber]，报错里 model sent to the API: claude-opus-4-8）；400.json 在 05:27:39 被本次重试重写（晚于派出时间 05:27:07），401/413/416 仍缺；暂停第 2 次重试，等用户确认模型问题 | —
+- 2026-11-17 05:29:48 | 第1步 Opus 抽取 批35 | AGENTRISK-469, AGENTRISK-470, AGENTRISK-471, AGENTRISK-473 | 第1次
+- 2026-11-17 05:29:48 | 第1步 Opus 抽取 批36 | AGENTRISK-475, AGENTRISK-478, AGENTRISK-484, AGENTRISK-485 | 第1次
+- 2026-11-17 05:29:48 | 第1步 Opus 抽取 批37 | AGENTRISK-495, AGENTRISK-499, AGENTRISK-502, AGENTRISK-504 | 第1次
+- 2026-11-17 05:30:23 | 第1步 Opus 抽取 批33 结果 | 4 个全部写好 | —
+- 2026-11-17 05:30:23 | 第1步 Opus 抽取 批34 重试1 结果 | 再次被安全分类器拦截：463 已写但修改中途被打断（子 agent 称可能内部不一致），464/467/468 仍缺；第 2 次重试暂停，等用户确认模型问题 | —
+- 2026-11-17 05:30:23 | 第1步 Opus 抽取 批38 | AGENTRISK-505, AGENTRISK-506, AGENTRISK-514, AGENTRISK-516 | 第1次
+- 2026-11-17 05:30:23 | 第1步 Opus 抽取 批39 | AGENTRISK-518, AGENTRISK-529, AGENTRISK-530, AGENTRISK-539 | 第1次
+- 2026-11-17 05:30:38 | 第1步 Opus 抽取 批32 结果 | 4 个全部写好 | —
+- 2026-11-17 05:30:38 | 第1步 Opus 抽取 批40 | AGENTRISK-540, AGENTRISK-541, AGENTRISK-542, AGENTRISK-545 | 第1次
+- 2026-11-17 05:32:03 | 第1步 Opus 抽取 批35 结果 | 4 个全部写好 | —
+- 2026-11-17 05:32:03 | 第1步 Opus 抽取 批41 | AGENTRISK-547, AGENTRISK-551, AGENTRISK-555, AGENTRISK-556 | 第1次
+- 2026-11-17 05:32:14 | 第1步 Opus 抽取 批36 结果 | 4 个全部写好；子 agent 自报用 echo/tr/eval 包裹 python3 -I 写日志（未读其他文件） | —
+- 2026-11-17 05:32:14 | 第1步 Opus 抽取 批42 | AGENTRISK-557, AGENTRISK-559, AGENTRISK-561, AGENTRISK-562 | 第1次
+- 2026-11-17 05:32:25 | 第1步 Opus 抽取 批37 结果 | 4 个全部写好；子 agent 自报用 cd + echo >> 包裹 python3 -I 写日志（未读其他文件） | —
+- 2026-11-17 05:32:25 | 第1步 Opus 抽取 批43 | AGENTRISK-565, AGENTRISK-566, AGENTRISK-568, AGENTRISK-570 | 第1次
+- 2026-11-17 05:32:41 | 第1步 Opus 抽取 批39 结果 | 4 个全部写好 | —
+- 2026-11-17 05:32:41 | 第1步 Opus 抽取 批44 | AGENTRISK-574, AGENTRISK-576, AGENTRISK-583, AGENTRISK-584 | 第1次
+- 2026-11-17 05:32:52 | 第1步 Opus 抽取 批38 结果 | 4 个全部写好 | —
+- 2026-11-17 05:32:52 | 第1步 Opus 抽取 批45 | AGENTRISK-585, AGENTRISK-592, AGENTRISK-595, AGENTRISK-598 | 第1次
+- 2026-11-17 05:33:03 | 第1步 Opus 抽取 批40 结果 | 4 个全部写好；子 agent 自报用 cd + echo 包裹 python3 -I 写日志（未读其他文件） | —
+- 2026-11-17 05:33:03 | 第1步 Opus 抽取 批46 | AGENTRISK-602, AGENTRISK-606, AGENTRISK-615, AGENTRISK-616 | 第1次
+- 2026-11-17 05:34:08 | 第1步 Opus 抽取 批41 结果 | 4 个全部写好 | —
+- 2026-11-17 05:34:08 | 第1步 Opus 抽取 批47 | AGENTRISK-618, AGENTRISK-619, AGENTRISK-620, AGENTRISK-622 | 第1次
+- 2026-11-17 05:34:53 | 第1步 Opus 抽取 批43 结果 | 4 个全部写好；子 agent 自报日志命令含换行，占多行 | —
+- 2026-11-17 05:34:53 | 第1步 Opus 抽取 批48 | AGENTRISK-623, AGENTRISK-632, AGENTRISK-634, AGENTRISK-635 | 第1次
+- 2026-11-17 05:35:11 | 第1步 Opus 抽取 批42 结果 | 4 个全部写好 | —
+- 2026-11-17 05:35:11 | 第1步 Opus 抽取 批49 | AGENTRISK-636, AGENTRISK-637, AGENTRISK-638, AGENTRISK-639 | 第1次
+- 2026-11-17 05:35:22 | 第1步 Opus 抽取 批44 结果 | 4 个全部写好 | —
+- 2026-11-17 05:35:22 | 第1步 Opus 抽取 批50 | AGENTRISK-641, AGENTRISK-643, AGENTRISK-644, AGENTRISK-645 | 第1次
+- 2026-11-17 05:35:41 | 第1步 Opus 抽取 批45 结果 | 4 个全部写好 | —
+- 2026-11-17 05:35:41 | 第1步 Opus 抽取 批46 结果 | 4 个全部写好 | —
+- 2026-11-17 05:35:41 | 第1步 Opus 抽取 批51 | AGENTRISK-647, AGENTRISK-653, AGENTRISK-658, AGENTRISK-662 | 第1次
+- 2026-11-17 05:35:41 | 第1步 Opus 抽取 批52 | AGENTRISK-663, AGENTRISK-668, AGENTRISK-671, AGENTRISK-677 | 第1次
+- 2026-11-17 05:36:25 | 第1步 Opus 抽取 批47 结果 | 4 个全部写好 | —
+- 2026-11-17 05:36:25 | 第1步 Opus 抽取 批53 | AGENTRISK-678, AGENTRISK-685, AGENTRISK-686, AGENTRISK-687 | 第1次
+- 2026-11-17 05:37:17 | 第1步 Opus 抽取 批48 结果 | 4 个全部写好 | —
+- 2026-11-17 05:37:17 | 第1步 Opus 抽取 批54 | AGENTRISK-688, AGENTRISK-695, AGENTRISK-698, AGENTRISK-702 | 第1次
+- 2026-11-17 05:37:34 | 第1步 Opus 抽取 批49 结果 | 4 个全部写好 | —
+- 2026-11-17 05:37:45 | 第1步 Opus 抽取 批50 结果 | 4 个全部写好 | —
+- 2026-11-17 05:37:59 | 第1步 Opus 抽取 批51 结果 | 4 个全部写好 | —
+- 2026-11-17 05:38:11 | 第1步 Opus 抽取 批52 结果 | 4 个全部写好 | —
+- 2026-11-17 05:38:40 | 第1步 Opus 抽取 批53 结果 | 4 个全部写好 | —
+- 2026-11-17 05:40:09 | 第1步 Opus 抽取 批54 结果 | 4 个全部写好；54 批首轮全部派完 | —
+- 2026-11-17 09:49:14 | 第1步 Codex | codex_handoff.py 原样再跑（额度恢复后；403/额度用完不计重试，按用户指示） | 第3次运行
+- 2026-11-17 09:50:00 | 第1步 用户指示（会话内） | 400/463 移入 handoff/quarantine/ 按「被拦」处理；只导入能确认由 Opus 5.5 作答的答案；出现其他模型名或无法确认的算「仍被拦」；写一半被打断的文件一律先隔离；今后派子 agent 的说明末尾加一句「只用 Read / Write 工具」 | —
+- 2026-11-17 09:50:00 | 模型核查 AGENTRISK-400 | 依据：transcript agent-a945ab332ab1dcb17（批29重试1）中写 out/400.json 的那条 assistant 消息（UTC 21:27:39）model=claude-opus-5-5；同一子 agent 之后处理 401 时出现 claude-opus-4-8 并被 4.8 安全护栏终止。按用户指示仍隔离，按被拦计（已被拦 2 次：首轮批29所在批被拦、重试1被终止），剩第 2 次重试 | —
+- 2026-11-17 09:50:00 | 模型核查 AGENTRISK-463 | 依据：transcript agent-ae4d12c1d5a4aea5f（批34重试1）model 仅 claude-opus-5-5，但写入后两次 Edit，随后响应被安全分类器中断（UTC 21:29:55），文件 mtime 05:29:55，可能半成品。隔离，按被拦计（已被拦 2 次），剩第 2 次重试 | —
+- 2026-11-17 09:50:00 | 模型核查 AGENTRISK-057 | 依据：transcript agent-a17237c1861c97c7a（批5重试1）全部 assistant 消息 model=claude-opus-5-5，无其他模型；UTC 20:16:53 Write out/057.json，之后无对 057 的写入；文件 mtime 04:16:54 与之对应。①③确认，②待 handoff_check | —
+- 2026-11-17 09:50:11 | 第1步 handoff_check（Opus，208 个答案） | 057 通过 → 057 三项确认，保留。需返工 4 个：AGENTRISK-678, 685, 686, 687（选档无引文） | —
+- 2026-11-17 09:50:11 | 说明变更（按用户指示） | 自本次起派出的说明末尾加一句：「再次强调：只用 Read 和 Write 工具，不用 Bash 或其他任何工具。」 | —
+- 2026-11-17 09:50:11 | 第1步 Opus 抽取 批29 被拦重试 | AGENTRISK-400, AGENTRISK-401, AGENTRISK-413, AGENTRISK-416 | 第3次（被拦重试第2次）
+- 2026-11-17 09:50:11 | 第1步 Opus 抽取 批34 被拦重试 | AGENTRISK-463, AGENTRISK-464, AGENTRISK-467, AGENTRISK-468 | 第3次（被拦重试第2次）
+- 2026-11-17 09:50:11 | 第1步 Opus 格式返工 批53 | AGENTRISK-678, AGENTRISK-685, AGENTRISK-686, AGENTRISK-687 | 返工第1次
+- 2026-11-17 09:51:37 | 第1步 Opus 抽取 批29 重试2 结果 | 再次被终止：子 agent 返回 API Error「Opus 4.8's safeguards flagged」，model sent to the API: claude-opus-4-8。401/413/416 未写 → 记缺答（被拦重试已用满 2 次）。400：依据 transcript agent-a32c94c7abf67b5ac，写 out/400.json 的消息（UTC 01:51:03）model=claude-opus-5-5、Write 无报错，4.8 出现在其后处理 401 时；但该子 agent 的返回中出现 claude-opus-4-8，按用户规则「返回或报错里出现其他模型名的不导入」→ 移入 quarantine/AGENTRISK-400.retry2.json，记缺答（类：重试落到非 Opus 5.5 / 无法确认模型）。原隔离文件改名为 quarantine/AGENTRISK-400.retry1.json | —
+- 2026-11-17 10:21:56 | 第1步 批34重试2 / 批53返工 | 两个子 agent 均在写完 4 个 out 文件后、回复前撞 5 小时额度（429）；额度恢复后用 SendMessage 让同一子 agent 补回复，不算重试/改派 | 续跑
+- 2026-11-17 10:22:28 | 第1步 Opus 格式返工 批53 结果 | 4 个全部重写（transcript agent-a6330ee6798466958 全部 model=claude-opus-5-5，8 次 Write 均有正常返回）；子 agent 自报只用 Read/Write，未运行命令 | —
+- 2026-11-17 10:22:36 | 第1步 Opus 抽取 批34 重试2 结果 | 463/464/467/468 全部写好；依据 transcript agent-a432ae34d6be30e4d：4 次 Write 的消息 model=claude-opus-5-5、均有正常返回，补回复后也无其他模型（<synthetic> 为额度提示）→ 确认 Opus 5.5，导入。子 agent 自报只用 Read/Write | —
+- 2026-11-17 10:24:14 | 第1步 Codex 第3次运行结果 | 48/48 ok，Codex 216/216 | —
+- 2026-11-17 10:24:14 | 第1步 handoff_check（Codex，216） | 需返工 3 个：AGENTRISK-401, 502, 529（third_party_consent 选档无引文） | —
+- 2026-11-17 10:24:14 | 第1步 Codex 格式返工 | AGENTRISK-401, AGENTRISK-502, AGENTRISK-529：删 out 后原样跑 codex_handoff.py | 返工第1次
+- 2026-11-17 10:25:26 | 第1步 Codex 返工结果 | 3/3 重写，handoff_check 0 个需返工（原 3 个文件移到 $S/codex_rework_backup/ 而非删除） | —
+- 2026-11-17 10:25:38 | 第1步 导入 | codex 216/216 extracted；opus 212/216 extracted（缺 400/401/413/416） | —
+- 2026-11-17 10:25:38 | 第2步 信度 | factor_reliability.py → reliability_216-2r | 第1次
+- 2026-11-17 10:25:45 | 第2步 结果 | 引文合法率 codex 1.0 / opus 1.0（n=212）；reliable 17，constant 排除 withholding_cost | —
+- 2026-11-17 10:25:45 | 第3步 finalize-keep | — | 第1次
+- 2026-11-17 10:25:54 | 第3步 结果 | keep 17/18，withholding_cost 因 constant 排除，sensitivity drop [] | —
+- 2026-11-17 10:25:54 | 第4步 建表 | table_main / table_A / table_B | 第1次
+- 2026-11-17 10:26:02 | 第4步 结果 | table_main cells {agree 3339, none 239, mean_gap_1 271, one_reader 217, mean_gap_2 38}；table_A 216 条（4 条从 codex 补）；table_B 216 条 | —
+- 2026-11-17 10:26:02 | 第5步 DeepSeek 抽取 | 216 条，--only = keep_final reliable_factors | 第1次运行
+- 2026-11-17 10:26:27 | 第5步 DeepSeek 第1次运行结果 | 脚本 exit 1：DEEPSEEK_API_KEY is not set（环境变量未加载，未发出任何调用）；按规则 12 停下问用户 | —
+- 2026-11-17 13:06:43 | 第5步 DeepSeek 抽取 | 用户同意：set -a; . ./.env; set +a 加载密钥后原样重跑（首次未发出调用，不计失败重跑） | 第2次运行
+- 2026-11-17 13:16:06 | 第5步 DeepSeek 第2次运行结果 | 162/216，54 个 JSONDecodeError 失败 | —
+- 2026-11-17 13:16:06 | 第5步 DeepSeek 失败重跑 | 54 个失败 id，原样再跑 | 失败重跑第1次
+- 2026-11-17 13:19:30 | 第5步 DeepSeek 失败重跑1 结果 | 185/216，31 个失败 | —
+- 2026-11-17 13:19:30 | 第5步 DeepSeek 失败重跑 | 31 个失败 id，原样再跑 | 失败重跑第2次
+- 2026-11-17 13:21:42 | 第5步 DeepSeek 失败重跑2 结果 | 192/216，24 个失败 | —
+- 2026-11-17 13:21:42 | 第5步 DeepSeek 失败重跑 | 24 个失败 id，原样再跑 | 失败重跑第3次（最后一次）
+- 2026-11-17 13:23:33 | 第5步 DeepSeek 失败重跑3 结果 | 193/216，23 个仍失败（全部 JSONDecodeError）；3 次失败重跑已用满，runbook 未写之后怎么办 → 停下问用户 | —
+- 2026-11-17 14:32:22 | 用户决定（「再重跑一次」）：原命令再跑 | 23 个失败 id | 失败重跑第4次（用户授权）
+- 2026-11-17 14:34:11 | 第5步 DeepSeek 失败重跑4（用户授权）结果 | 195/216，21 个仍 JSONDecodeError；停下问用户 | —
+- 2026-11-17 16:20:42 | 用户决定（「再重跑一次」）：原命令再跑 | 21 个失败 id | 失败重跑第5次（用户授权）
+- 2026-11-17 16:22:13 | 第5步 DeepSeek 失败重跑5（用户授权）结果 | 202/216，14 个仍 JSONDecodeError；停下问用户 | —
+- 2026-11-17 16:27:42 | 用户决定（「再重跑一次」）：原命令再跑 | 14 个失败 id | 失败重跑第6次（用户授权）
+- 2026-11-17 16:28:54 | 第5步 DeepSeek 失败重跑6（用户授权）结果 | 202/216（0 新增），同样 14 个仍 JSONDecodeError；停下问用户 | —
+- 2026-11-17 16:29:47 | 用户决定（「按 202 条建表」）：DeepSeek 停在 202/216，14 个记为失败 | — | —
+- 2026-11-17 16:29:47 | 第5步 建 table_deepseek | — | 第1次
+- 2026-11-17 16:29:55 | 第5步 结果 | table_deepseek 202 条 | —
+- 2026-11-17 16:31:19 | 第6步 | 写 opus_missing_keys.json、READERS.md；冻结 FROZEN.json | —

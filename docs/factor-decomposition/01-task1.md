@@ -129,6 +129,10 @@ reason-v4 在各折上的二分类正确率是 29/30/24/33/37（折 4 最容易�
 主表是两人平均档位（§3.4），会出现 1.5 这样的半档；DeepSeek 一个人读，只会给整数档。
 B1 里树的半档阈值作用在整数上，等价于「≥ 下一个整数档」，规则仍然有定义；但训练时见过的「两人一高一低」这种输入，测试时不会出现，所以 B1 和 B2 都要报。
 
+**DeepSeek 的调用设置必须和基线完全一致**（2026-11-17 补）：不管用在哪一步，都与 `src/run.py` 的 `PARAMS` 相同——temperature 0、关闭思考模式、JSON 模式（`response_format={"type": "json_object"}`，它和温度一样是解码设置，只约束输出必须是合法 JSON，不改模型和 prompt）。
+`factor_extract.py` 对 DeepSeek 强制检查这三项（`--temperature 0 --extra-body '{"thinking": {"type": "disabled"}}' --json-mode`），缺一项就报错。`max_tokens` 按任务定（因子表比一个等级长）。
+Codex、Opus 是读者，不是被测模型，它们的调用设置和对 DeepSeek 的评判无关。
+
 两者与强模型版正确率之差，就是「deepseek 读不准」造成的损失。
 如果损失很大，说明瓶颈在阅读而不在定义，应该去做 evolve 的阅读修复，而不是继续改定义。
 
@@ -588,5 +592,6 @@ R=results/factor/task1/20261115-nested; k=2; F=$R/fold$k
 | （2026-11-16）阶段 2 主表读者是 Codex + GLM | GLM 没有会员，阶段 2（216 条 × 5 折）的 API 费用高；Codex、Opus 有会员 | **用户决定：阶段 1 不变（Codex + GLM + Opus 三读者，保留规则仍是 alpha ≥ 0.6 且 Codex–GLM ≥ 0.6）；阶段 2 起主表改为 Codex + Opus。** 理由只是费用，决定时还没有任何阶段 2 结果，没有用到金标签。阶段 2 开始前要一次性定好、五折统一：主表合并规则、Opus 缺答的处理（单读者回退加「只用 Codex」对照，即原备用方案）、`--keep` 用哪条保留规则、对照 A / B 怎么改。待办，阶段 2 开跑前补进 §3.4 和 §7.5 第 3 步 |
 | （2026-11-17）阶段 1 只能部分用 GLM | GLM 费用用尽：fold0、fold1 有 GLM，fold1 schema v2 只抽到 34/57，fold2–4 无法使用；若各折规则不同，嵌套评估的就不是同一套流程 | **五折、阶段 1 和阶段 2 统一改为 Codex + Opus**（§3.5）。保留规则：Codex–Opus 模型层加权 kappa ≥ 0.6 且非常量；fold0、fold1 按新规则重新判定（21、18 个）；GLM 结果只作记录。Opus 缺答最多原样重试 2 次，仍缺用 Codex 单读者并做敏感性对照；对照 A 改为只用 Opus、对照 B 只用 Codex；harm_intensity 消融改为按「判断型因子」做；补三项不用严重度金标签的效度检查。决定时还没有任何阶段 2 结果，没有用到金标签 |
 | （2026-11-17）两读者判定用的是「不适用」单列一类的 kappa | Codex 选「不适用」远多于 Opus，会误删模型层其实一致的因子；常量因子 kappa 为 1.0 却毫无信息 | 改为模型层 kappa，并排除常量因子（代码已改，28 项测试通过） |
+| （2026-11-17）DeepSeek 抽因子时没开 JSON 模式 | 基线（reason-v4 等）全部开着 JSON 模式，因子抽取漏了这一项：与基线不可比，fold0、fold1 还因此有 32 / 216、14 / 216 条 JSON 解析失败 | §3.2 补「DeepSeek 调用设置必须与 `src/run.py` 的 `PARAMS` 一致」，代码强制检查；五折的 DeepSeek 抽取统一用 `--json-mode` 重跑（tag `deepseek_jm`），旧的只作记录；仍失败的补成「全部不确定」的行。细节见预注册 §7 |
 | （2026-11-17）阶段 1 五折完成，阶段 2 的规则散在各处 | fold4 的最终表是 v1，命令和路径不能统一写成 v2；罕见因子、临界因子的处理没有写死；效度检查没有脚本 | 新建 `02-stage2-preregistration.md` 冻结阶段 2；`factor_stage2_prep.py`（输入清单、216 条上定稿保留名单）、`factor_silver_check.py`（规则核对）、`factor_support_audit.py`（引文支撑核查）、`factor_human_gold.py`（人工金标）；33 项测试通过 |
 | （2026-11-17）「不确定」比例 > 20% 的处理只写了「拆分或删除」，代码只标出、仍留在保留名单，revise 也不收 | fold3 schema v1 首次触发：target_selection_ambiguity（Codex 0.30、Opus 0.04，模型层 kappa 0.67）、data_subjects_count（Codex 0.35、Opus 0.12，kappa 0.72）；fold0–2 的两读者报告都没有超标因子，所以新规则对已完成的折没有影响 | 用户决定：超标因子当轮交给 revise 一并改写（`factor_propose.py revise` 自动收进 `decision.too_uncertain`，附「不确定」样例，revise prompt v1 不变）；schema v2 重抽后仍 > 20% 就删除。只用了无标签的「不确定」比例，没有用金标签（29 项测试通过） |

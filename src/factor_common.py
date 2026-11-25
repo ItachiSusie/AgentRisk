@@ -276,6 +276,9 @@ def add_backend_args(p, default_max_tokens=4096):
                    "'{\"thinking\": {\"type\": \"disabled\"}}' to match the DeepSeek baseline runs")
     p.add_argument("--temperature", default="0",
                    help="api: sampling temperature; 'none' omits it (models that reject temperature)")
+    p.add_argument("--json-mode", action="store_true",
+                   help="api: response_format={'type': 'json_object'} (decoding constrained to valid JSON). "
+                        "Required for DeepSeek: every DeepSeek baseline run (src/run.py PARAMS) uses it")
 
 
 class Backend:
@@ -298,6 +301,8 @@ class Backend:
                 self.params["temperature"] = float(args.temperature)
             if getattr(args, "extra_body", None):
                 self.params["extra_body"] = json.loads(args.extra_body)
+            if getattr(args, "json_mode", False):
+                self.params["response_format"] = {"type": "json_object"}
             self.label = args.model
         else:
             self.dir = Path(args.handoff_dir) if args.handoff_dir else Path(handoff_dir)

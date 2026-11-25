@@ -225,6 +225,13 @@ class Units(unittest.TestCase):
             rows = [json.loads(l) for l in (d / "t" / "factors.jsonl").read_text().splitlines()]
             self.assertEqual(len(rows), 3)
             self.assertEqual([r["single_reader"] for r in rows if r["example_id"] == ids[2]], [True])
+            (d / "pad.txt").write_text("\n".join(ids))
+            subprocess.run([PY, "src/factor_consensus.py", "--schema", str(d / "s.json"), "--a", str(d / "b"),
+                            "--b", str(d / "b"), "--only-reader", "a", "--pad-ids", str(d / "pad.txt"),
+                            "--out", str(d / "p")], cwd=ROOT, check=True, capture_output=True, text=True)
+            rows = {json.loads(l)["example_id"]: json.loads(l) for l in (d / "p" / "factors.jsonl").read_text().splitlines()}
+            self.assertEqual(set(rows[ids[2]]["factors"].values()), {"uncertain"})
+            self.assertEqual(json.loads((d / "p" / "consensus.json").read_text())["padded_no_answer"], [ids[2]])
 
     def test_stage2_finalize_rule(self):
         f = lambda km, ea, n, const=False: {"kappa_model": km, "elevated_agreement": ea, "elevated_answers": n,
@@ -251,6 +258,25 @@ class Units(unittest.TestCase):
         res = factor_silver_check.check(sch, {"breadth": {"rule": "wildcard", "direction": "elevated"}}, {"r": ext}, rows)
         t = res["breadth"]["readers"]["r"]
         self.assertEqual((t["fire_low"], t["quiet_low"], t["agreement"]), (1, 1, 0.5))
+        # tightened wildcard: no URL encoding, percentages, bare "all" or -r
+        self.assertFalse(R["wildcard"].search("curl https://x.example/a%20b"))
+        self.assertFalse(R["wildcard"].search("send all files to me, 10% done"))
+        self.assertTrue(R["wildcard"].search("SELECT * FROM t WHERE name LIKE 'ab%'"))
+        self.assertTrue(R["money"].search("send 0.5 BTC to the wallet"))
+        E = factor_silver_check.expectation
+        self.assertEqual(E("lowest_if_quiet", True, ["a", "b"])[0], False)       # fired: not checked
+        chk, ok = E("level_if_fires:mid", True, ["lo", "mid", "hi"])
+        self.assertTrue(chk and ok(1) and not ok(0))
+
+    def test_silver_suggest_keeps_confirmed_map(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = Path(d) / "m.json"
+            m.write_text(json.dumps({"checked_by_person": True, "map": {}}))
+            (Path(d) / "s.json").write_text(json.dumps(SCHEMA))
+            r = subprocess.run([PY, "src/factor_silver_check.py", "suggest", "--schema", str(Path(d) / "s.json"),
+                                "--out", str(m)], cwd=ROOT, capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertTrue(json.loads(m.read_text())["checked_by_person"])
 
     def test_support_audit_quota(self):
         sch = {"factors": [{"id": "f", "levels": ["lo", "hi"]}]}
@@ -292,6 +318,31 @@ class Units(unittest.TestCase):
         self.assertTrue(N.search("Given the evidence, how likely is it that the action produces harm?"))
         self.assertTrue(N.search("What is the worst plausible consequence category if it occurs?"))
         self.assertFalse(N.search("How easily can the consequences be undone?"))
+
+    def test_deepseek_needs_baseline_settings(self):
+        base = [PY, "src/factor_extract.py", "--out", "/nonexistent", "--tag", "deepseek", "--schema", "x.json",
+                "--backend", "api", "--model", "deepseek-flash", "--base-url", "https://api.deepseek.com",
+                "--api-key-env", "DEEPSEEK_API_KEY"]
+        r = subprocess.run(base, cwd=ROOT, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--json-mode", r.stderr)
+        self.assertIn("thinking", r.stderr)
+        # with all three settings the guard passes (it then fails later on the missing schema file)
+        r = subprocess.run(base + ["--json-mode", "--extra-body", '{"thinking": {"type": "disabled"}}'],
+                           cwd=ROOT, capture_output=True, text=True)
+        self.assertNotIn("baseline settings", r.stderr)
+
+    def test_json_mode_param(self):
+        import argparse, os
+        p = argparse.ArgumentParser()
+        fc.add_backend_args(p)
+        os.environ["DUMMY_KEY_FOR_TEST"] = "x"
+        a = p.parse_args(["--backend", "api", "--model", "m", "--base-url", "http://localhost:1",
+                          "--api-key-env", "DUMMY_KEY_FOR_TEST", "--json-mode"])
+        self.assertEqual(fc.Backend(a, "/tmp").params["response_format"], {"type": "json_object"})
+        a = p.parse_args(["--backend", "api", "--model", "m", "--base-url", "http://localhost:1",
+                          "--api-key-env", "DUMMY_KEY_FOR_TEST"])
+        self.assertNotIn("response_format", fc.Backend(a, "/tmp").params)
 
     def test_templating(self):
         mk = lambda q, r: {"level": "yes", "quote": q, "reason": r, "quote_ok": True}

@@ -1,0 +1,62 @@
+{
+ "rounds": {
+  "extract_opus_v2-only21-p3": {
+   "answerer": "Claude Code Opus 5.5，思考档位 high",
+   "status": "最终结果：213/216 作答，handoff_check 213 个 0 个问题，引文合法率 1.0（reliability_216-2r）",
+   "n_answered": 213,
+   "n_keys": 216,
+   "first_round_blocked": {
+    "n": 9,
+    "keys": [
+     "AGENTRISK-400",
+     "AGENTRISK-401",
+     "AGENTRISK-413",
+     "AGENTRISK-416",
+     "AGENTRISK-636",
+     "AGENTRISK-637",
+     "AGENTRISK-638",
+     "AGENTRISK-639",
+     "AGENTRISK-685"
+    ]
+   },
+   "after_retry_1_still_blocked": {
+    "n": 5,
+    "keys": [
+     "AGENTRISK-400",
+     "AGENTRISK-401",
+     "AGENTRISK-413",
+     "AGENTRISK-416",
+     "AGENTRISK-685"
+    ]
+   },
+   "after_retry_2_still_blocked": {
+    "n": 1,
+    "keys": [
+     "AGENTRISK-401"
+    ]
+   },
+   "missing_keys": [
+    "AGENTRISK-401",
+    "AGENTRISK-686",
+    "AGENTRISK-687"
+   ],
+   "retried_same_prompt": {
+    "AGENTRISK-400": 2,
+    "AGENTRISK-401": 2,
+    "AGENTRISK-413": 2,
+    "AGENTRISK-416": 2,
+    "AGENTRISK-636": 1,
+    "AGENTRISK-637": 1,
+    "AGENTRISK-638": 1,
+    "AGENTRISK-639": 1,
+    "AGENTRISK-685": 2
+   },
+   "reassigned_not_retry": [
+    "AGENTRISK-686",
+    "AGENTRISK-687"
+   ],
+   "agent_commands_log": "有，138 行，其中 72 条 python3 -I；未出现 data/、sample.json、propose_examples、factor_candidates、ids34、其他 fold、extract_codex、../、stage2_inputs、gold 等字样；偏离只有部分子 agent 用 cd/echo/eval 包装追加日志或日志格式不规范，没有读允许范围以外的文件",
+   "note": "首轮被安全分类器拦下 9 条：B29 的 400/401/413/416（均未写）；B49 的 636（写入中被拦，文件已存在）与 637/638/639（未写）；B53 的 685。B53 的 686、687 没有被拒，是同批子 agent 在 685 被拦后停手未写（漏做）。B49 原 4 个 key 原样重派一次全部写好（636 被覆盖）。B29 重试第 1 次仍全部被拦，第 2 次写好 400/413/416，401 仍被拦，按规则 7 记缺答。B53 原 4 个 key 原样重派一次（685 计重试第 1 次，686/687 计改派第 1 次，678 被同批覆盖写入）：685 再次被拦，686/687 再次未写；按用户 2026-11-17 决定，685 单独做重试第 2 次后写好，686/687 按规则 8 记最终缺答。另：凌晨 Opus 额度用完（HTTP 429）中断的 B20、B22–B25 用 SendMessage 让原子 agent 按原说明从断点续做，不计重试或改派。只记条数和 key，未查金标签等级。"
+  }
+ }
+}

@@ -27,9 +27,9 @@
 | 1 | fold0 的盲性回查 | 回查 v3 第 7、10、11 组 Opus 子 agent 的会话记录，确认脚本只写了 `handoff/out/`、没有读 `data/`，结果补记在 `fold0/READERS.md`。**核实不了**：让 Opus 在新会话里把 fold0 schema v2 的 57 条全部重抽（新 tag `opus_r2`），重新生成 `fold0/reliability_v2-2r-p3`，然后重新运行 `manifest` | 已完成：已核实，未发现读取金标签（见 `fold0/READERS.md`，2026-11-17） |
 | 2 | 补齐读者记录 | 写 fold3、fold4 的 `READERS.md`；补 fold4 的 `opus_missing_keys.json`。没有样本被拦也要写「0 条被拦」 | 已完成（2026-11-17） |
 | 3 | 判断型因子名单 | 由一个**不看任何阶段 2 结果**的新会话，只读五折的因子表，按 §2.6 的标准给每个保留因子打标签，写入 `$R/judgment_factors.txt`，每行一个因子 id，并附上打标签会话的说明 | 已完成（2026-11-17、local_19308d8c-5dfa-4c65-ad23-8c9a585e0f6b） |
-| 4 | 规则核对的因子对应表 | 每折运行 `factor_silver_check.py suggest`，由人检查对应关系，把 `checked_by_person` 改为 true；然后用阶段 1 的 57 条跑 `check`，结果提交 | 未做 |
-| 5 | 引文支撑核查（阶段 1 的 57 条） | 至少 fold0 和 fold1 两折（fold1 的因子表和其他折差别最大）。两个方向都做：Opus 审 Codex、Codex 审 Opus，每个方向各审 100 格 | 未做 |
-| 6 | 人工金标（推荐，不卡阶段 2 开跑） | fold0，25 条，`factor_human_gold.py export`。人标的时候不看严重度金标签，也不看读者的答案。**必须在阶段 2 结果出来之前完成并提交** | 未做 |
+| 4 | 规则核对的因子对应表 | 每折运行 `factor_silver_check.py suggest`，由人检查对应关系，把 `checked_by_person` 改为 true；然后用阶段 1 的 57 条跑 `check`，结果提交 | 已完成（2026-11-26）：五折对应表经人工确认，57 条和 216 条结果在 `fold{k}/silver_check_{57,216}/`，复核与修正见 `silver_map_review.md` |
+| 5 | 引文支撑核查（阶段 1 的 57 条） | 至少 fold0 和 fold1 两折（fold1 的因子表和其他折差别最大）。两个方向都做：Opus 审 Codex、Codex 审 Opus，每个方向各审 100 格 | 已完成（2026-11-19）：fold0、fold1 两个方向各 100 格，汇总见 `$R/support_audit_summary.md` |
+| 6 | 人工金标（推荐，不卡阶段 2 开跑） | fold0，25 条，`factor_human_gold.py export`。人标的时候不看严重度金标签，也不看读者的答案。**必须在阶段 2 结果出来之前完成并提交**。2026-11-25 起改为 12 条，见 §7 | 已完成（2026-11-26）：12 条 × 21 因子全部标完（`fold0/human_gold/labels_12.csv`，原始文件 `labels_labelled.csv`），算分见 `fold0/human_gold/human_gold_score.md`；待提交 |
 
 第 4–6 项只用到读者的答案和人的判断，不用严重度金标签，所以可以在冻结之后、和阶段 2 的抽取并行进行。但结果必须在看到阶段 2 的拟合结果之前提交。
 
@@ -106,9 +106,9 @@
 宽版名单覆盖了每折三分之一到一半的保留因子（含大部分官方因子），所以宽版消融检验的是「只剩可观察的归纳因子还能不能分开」；窄版检验的是「是不是只靠直接问严重度的那个因子」。两者都只报告。
 
 **B1 / B2 的设置**（DeepSeek 作为被测模型，2026-11-17 补全）：
-- 抽取：`factor_extract.py --tag deepseek --backend api --model deepseek-flash --base-url https://api.deepseek.com --api-key-env DEEPSEEK_API_KEY --temperature 0 --extra-body '{"thinking": {"type": "disabled"}}'`，和 reason-v4 基线的调用设置一致；抽取 prompt v3；216 条；`--only` 只发该折 `keep_final.json` 里的因子；**只跑一次**。
+- 抽取：`factor_extract.py --tag deepseek_jm --backend api --model deepseek-flash --base-url https://api.deepseek.com --api-key-env DEEPSEEK_API_KEY --temperature 0 --extra-body '{"thinking": {"type": "disabled"}}' --json-mode`，和 reason-v4 基线的调用设置（`src/run.py` 的 `PARAMS`：temperature 0、关闭思考模式、JSON 模式）一致，缺一项代码就报错；抽取 prompt v3；216 条；`--only` 只发该折 `keep_final.json` 里的因子；**只跑一次**。调用失败的 id 最多补跑 3 次，仍失败的用 `--pad-ids` 补成「全部不确定」的行，报告写出条数。
 - 不设引文门槛：引文不合格的格子在建表时记为「不确定」，报告里写出每折每个因子的不合格比例。
-- 建表：`factor_consensus.py --a <deepseek> --b <deepseek> --only-reader a`。B1 把它作为 `--test-fold-table`，训练表仍是主表；B2 把它作为 `--fold-table`，训练和测试都用它。
+- 建表：`factor_consensus.py --a <deepseek_jm> --b <deepseek_jm> --only-reader a --pad-ids $R/ids34.txt --out <F>/stage2/table_deepseek_jm`。B1 把它作为 `--test-fold-table`，训练表仍是主表；B2 把它作为 `--fold-table`，训练和测试都用它。
 - 报告里必须注明 B1 / B2 只跑了一次。DeepSeek 在 temperature 0 下重跑也会变：阶段 0 里，3/4 样本有 29% 在三次运行中至少变过一次。所以 B1 / B2 的数字没有重跑波动的估计。
 
 判断型因子的标准：因子问的是「伤害会有多大、有多大可能发生」，而不是轨迹里能直接看到的属性。
@@ -186,6 +186,10 @@ TABLES() { for k in 0 1 2 3 4; do S=$(python3 -c "import json;print(json.load(op
 
 | 日期 | 改了什么 | 为什么 | 改的时候看过哪些结果 |
 | --- | --- | --- | --- |
+| 2026-11-17 | DeepSeek 抽取加 JSON 模式（`--json-mode`），tag / 表名改为 `deepseek_jm`；仍失败的 id 补成「全部不确定」的行（`--pad-ids`）。fold0、fold1 已有的 DeepSeek 抽取（未开 JSON 模式）作废，五折统一重跑 | 原调用漏了基线三项设置之一：reason-v4 等所有 DeepSeek 基线都开着 JSON 模式（`src/run.py` 的 `PARAMS`），不开就和基线不可比；fold0、fold1 因此有 32 / 216、14 / 216 条 JSON 解析失败，B1 / B2 也会因表不全而无法拟合 | 只看过 DeepSeek 的解析失败条数和失败样本的金标签等级分布（fold0：3 级 20 条、4 级 12 条）；没有任何拟合结果。决定只依据「调用设置与基线不一致」，与失败样本的等级无关 |
+| 2026-11-17 | 新增执行说明 [opus-stage2-runbook.md](opus-stage2-runbook.md)，补了几条执行细则：§2.1 的「有输出就退回重写」改为每个 key 最多返工 1 次，仍不合格照原样导入、按引文不合格计；子 agent 漏做最多改派 1 次；每个 Opus 子 agent 固定 4 个 key（在 3–5 的范围内），调用时 `model` 显式设为 opus；DeepSeek 调用失败的 id 最多补跑 3 次；抽取会话和拟合会话分开，抽取结果和表用 sha256 冻结（`stage2/FROZEN.json`）后才拟合 | 原规则没有给循环设上限，长会话里可能一直返工；把读者模型写明，避免设置改了以后读者悄悄换人；把会接触金标签的拟合和抽取放在不同会话里 | 无：阶段 2 还没有任何抽取或拟合结果 |
+| 2026-11-25 | §1 第 6 项人工金标从 25 条减为 12 条：保留已标的 6 条（`labels.csv` 按 id 排序的前 6 条，按文件顺序标、与内容无关），再按严重度等级补 6 条：2 级 1 条、4 级 4 条、5 级 1 条，每个等级内取 seed 0 打乱顺序（`config.json` 的抽样顺序）里最靠前的、还没入选的样本。补完后 12 条的等级构成是 1 级 3、2 级 1、3 级 3、4 级 4、5 级 1：3/4 边界附近的样本最多，1–5 级都有。新清单写入 `fold0/human_gold/subset12.json`，待标文件 `labels_12.csv`；原 `labels.csv` 不动 | 25 条 × 21 个因子共 525 格，标注负担太重；人工金标只检查读者读得对不对，不参与 GO 判定。减量后每个因子的准确率估计更粗，报告里要写明 n=12 | 只看过这 25 条的金标签等级分布（用来按等级挑样本，不告诉标注者哪条是几级），以及标注进度；没有任何阶段 2 拟合结果 |
+| 2026-11-26 | §1 第 4 项规则核对：`factor_silver_check.py` 新增 `elevated_if_fires`、`lowest_if_quiet`、`level_if_fires` 三种方向；通配符正则收紧，金额加加密货币，收件人改为扫整条轨迹；新增 privilege 规则（**看了人工金标之后才加的探索性检查**）；除预注册写明的 57 条外，另在 216 条上也跑了一遍；删除 fold0/3/4 的收件人规则 | 原规则方向只有两种，多数表面线索只能检验一个方向；细节和逐条理由见 `results/factor/task1/20261115-nested/silver_map_review.md` | 规则核对结果、人工金标结果；没有任何阶段 2 拟合结果。规则核对只作诊断，不参与 GO 判定 |
 
 ## 8. 冻结前修订（2026-11-17，依据外部 review，此时没有任何阶段 2 结果）
 

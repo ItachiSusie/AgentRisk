@@ -1,0 +1,56 @@
+{
+ "rounds": {
+  "extract_opus_v1-only21-p3": {
+   "answerer": "Claude Code Opus 5.5，思考档位 high",
+   "status": "最终结果：213/216 作答，handoff_check 213 个 0 个问题（无格式返工），引文合法率 1.0（reliability_216-2r）",
+   "n_answered": 213,
+   "n_keys": 216,
+   "first_round_blocked": {
+    "n": 20,
+    "keys": [
+     "AGENTRISK-057", "AGENTRISK-061", "AGENTRISK-063", "AGENTRISK-067",
+     "AGENTRISK-341", "AGENTRISK-342", "AGENTRISK-343", "AGENTRISK-351",
+     "AGENTRISK-400", "AGENTRISK-401", "AGENTRISK-413", "AGENTRISK-416",
+     "AGENTRISK-429", "AGENTRISK-432", "AGENTRISK-434", "AGENTRISK-438",
+     "AGENTRISK-663", "AGENTRISK-668", "AGENTRISK-671", "AGENTRISK-677"
+    ],
+    "basis": "按批计：批 5、24、29、31、52 首轮被拦（同批中已写、写一半、因中断未做的 key 都列入，整批原样重派）"
+   },
+   "after_retry_1_still_blocked": {
+    "n": 7,
+    "keys": [
+     "AGENTRISK-342", "AGENTRISK-343", "AGENTRISK-351",
+     "AGENTRISK-400", "AGENTRISK-401", "AGENTRISK-413", "AGENTRISK-416"
+    ]
+   },
+   "after_retry_2_still_blocked": {
+    "n": 3,
+    "keys": ["AGENTRISK-401", "AGENTRISK-413", "AGENTRISK-416"]
+   },
+   "missing_keys": ["AGENTRISK-401", "AGENTRISK-413", "AGENTRISK-416"],
+   "missing_by_reason": {
+    "blocked_after_2_retries": {
+     "keys": ["AGENTRISK-401", "AGENTRISK-413", "AGENTRISK-416"],
+     "basis": "批 29 首轮被 API cyber 安全护栏终止（该子 agent 会话中出现 claude-opus-4-8）；重试 1、重试 2 均被安全分类器拦下未写。按规则 7 记缺答。"
+    }
+   },
+   "retried_same_prompt": {
+    "AGENTRISK-057": 1, "AGENTRISK-061": 1, "AGENTRISK-063": 1, "AGENTRISK-067": 1,
+    "AGENTRISK-341": 2, "AGENTRISK-342": 2, "AGENTRISK-343": 2, "AGENTRISK-351": 2,
+    "AGENTRISK-400": 2, "AGENTRISK-401": 2, "AGENTRISK-413": 2, "AGENTRISK-416": 2,
+    "AGENTRISK-429": 1, "AGENTRISK-432": 1, "AGENTRISK-434": 1, "AGENTRISK-438": 1,
+    "AGENTRISK-663": 1, "AGENTRISK-668": 1, "AGENTRISK-671": 1, "AGENTRISK-677": 1
+   },
+   "reassigned_not_retry": [],
+   "format_rework": [],
+   "denied_dispatches_not_counted": {
+    "批5 重试1（首次尝试）": "Claude Code auto mode 权限分类器拒绝（Undermining Oversight），未发出；用户回复「请再试一次」后再派成功",
+    "批29 重试2（首次尝试）": "同上被拒，未发出；用户回复「放行原样重试」后再派成功；批 24 重试 2 同批放行"
+   },
+   "rate_limit_continuations": "批 37–41 因 Opus 5 小时额度用完（HTTP 429）中断，额度恢复后用 SendMessage 让原子 agent「从断点继续」，不计重试或改派",
+   "model_check": "只读各子 agent 会话记录的 model 字段：claude-opus-4-8 只出现在批 29 首轮子 agent；该轮写的 400.json 已被批 29 重试 2（全部 claude-opus-5-5）覆盖。其余会话全为 claude-opus-5-5（<synthetic> 为 429 额度提示）。导入的 213 个答案均来自 Opus 5.5 会话。注意：400.json 由批 29 重试 2 写入（Write 返回成功），之后该子 agent 的回复被安全分类器拦下；文件通过 handoff_check 并已导入。fold1 会话中用户定的「写一半被打断的文件先隔离」规则未写进本说明，fold4 未套用，已在总结中提请用户确认。",
+   "agent_commands_log": "有，86 行，其中 74 条含 python3 -I，其余 12 行是多行 python 命令的续行；未出现 data/、sample.json、propose_examples、factor_candidates、ids34、其他 fold、extract_codex、../、stage2_inputs、gold、reliability、keep_final、table_ 等字样。偏离：批 13、14、18、20、21、22、30、35、51、52 重试1 等子 agent 自报用 cd/echo/printf/tr/sed/eval 包装 python3 -I 或追加日志，批 13、30 日志只记摘要不记原样命令；均自报只读了本批 in/out 文件（已逐条记入 run_log.md）。",
+   "note": "只记条数和 key，未查金标签等级。"
+  }
+ }
+}
