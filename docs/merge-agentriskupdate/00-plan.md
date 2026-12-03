@@ -6,8 +6,10 @@
 - **状态**：**已执行**（2026-12-04，分支 `feat/merge-agentriskupdate`）。执行时有两处和原方案不同，本文已同步更新：
   - OpenRouter 模型目录保留版本号，叫 `deepseek-v4.1-flash-1017-openrouter`；
   - 事实卡片放在同一个目录 `results/analysis/task1/fact-cards/`。
+  - `harness.gate` 要读逐例明细 `details.jsonl`，原包没有这些文件，所以导入的运行只能用 `src/paired_bootstrap.py` 比较（已改成支持 train-CV 和 Task 3）；新跑的运行两者都能用。
+  - SUMMARY 的主表固定取 2026-11-04 那一批运行，因为「主要结论」引的是这批数字；之后同 prompt 的重跑（2026-11-10）不替换主表。
 - **来源文件夹**：`/Users/CS/AgentRisk/AgentRiskUpdate/`，下文简称「他的包」。
-  - 旧包改名为 `/Users/CS/AgentRisk/AgentRiskUpdate-old`。
+  - 旧包改名为 `/Users/CS/AgentRisk/AgentRiskUpdate-old`。核对过它的文件都在新包里（内容只差换行符和 README 多两句），已移到废纸篓。
   - `~/Downloads/AgentRiskAnother` 是旧包的副本。
 
 ---
