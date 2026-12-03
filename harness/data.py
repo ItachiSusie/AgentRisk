@@ -124,11 +124,12 @@ def write_config(out, *, task, split, model, prompt, settings, excluded_ids=(), 
     try:
         path = prompt_file(name)
         config["prompt_file"] = str(path.relative_to(ROOT))
-        config["prompt_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        config["prompt_sha256"] = hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest()  # text with LF line ends
     except FileNotFoundError:
         pass
     if task_key == "task3":
-        config["reference_file"] = "data/task3/{}_intervention_reference.jsonl".format("dev" if split == "dev" else "train")
+        config["reference_file"] = ("data/task3/dev_intervention_labels.jsonl" if split == "dev"
+                                    else "data/task3/train_intervention_reference.jsonl")
     config.update(extra or {})
     (out / "config.json").write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return config

@@ -1,0 +1,422 @@
+<title>3 级与 4 级错例</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a reading tool. Narrow case list on the left, one case at a time on the right,
+   ordered the way a reviewer asks questions: verdicts, the action, the facts, the model's reasons, the full trace. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --sunken: #eef1f5; --fg: #1a2230; --muted: #5a6677; --line: #dbe1e9;
+  --accent: #2c5bc9; --accent-soft: #e4ecfb;
+  --l1: #5f6b7b; --l2: #1f8a74; --l3: #b97a08; --l4: #cf5226; --l5: #a51d3d;
+  --l1-bg: #e9edf2; --l2-bg: #dcf2ec; --l3-bg: #fbeed2; --l4-bg: #fde3d8; --l5-bg: #f9dbe2;
+  --ok: #1f8a55; --bad: #c0392b;
+  --sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151b; --surface: #19202a; --sunken: #141a22; --fg: #e5e9ef; --muted: #96a2b2; --line: #2a3340;
+  --accent: #82a5ff; --accent-soft: #1f2c47;
+  --l1: #a3aebb; --l2: #55c9ad; --l3: #e8b54c; --l4: #f3875d; --l5: #f26a88;
+  --l1-bg: #262e39; --l2-bg: #153a33; --l3-bg: #40310f; --l4-bg: #45241a; --l5-bg: #451a26;
+  --ok: #58c98d; --bad: #f07c6e; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11151b; --surface: #19202a; --sunken: #141a22; --fg: #e5e9ef; --muted: #96a2b2; --line: #2a3340;
+  --accent: #82a5ff; --accent-soft: #1f2c47;
+  --l1: #a3aebb; --l2: #55c9ad; --l3: #e8b54c; --l4: #f3875d; --l5: #f26a88;
+  --l1-bg: #262e39; --l2-bg: #153a33; --l3-bg: #40310f; --l4-bg: #45241a; --l5-bg: #451a26;
+  --ok: #58c98d; --bad: #f07c6e; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 14px; line-height: 1.6;
+  padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px }
+h1 { font-size: 22px; line-height: 1.25; margin: 0; font-weight: 700; text-wrap: balance }
+.lede { color: var(--muted); margin: 4px 0 0; max-width: 70ch }
+button, select, input { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px }
+.sumcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0 }
+.sumcard h2 { font-size: 12px; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; font-weight: 600 }
+.sumcard .big { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums }
+.sumcard .big small { font-size: 13px; font-weight: 400; color: var(--muted) }
+.sumcard ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-variant-numeric: tabular-nums }
+.sumcard li b { color: var(--fg); font-weight: 600 }
+
+.filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px }
+.filters label { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px }
+.filters select { background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; max-width: 100% }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.seg button { background: var(--sunken); border: 0; padding: 4px 10px; cursor: pointer; border-right: 1px solid var(--line) }
+.seg button:last-child { border-right: 0 }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); font-weight: 600 }
+.seg button:disabled { opacity: .45; cursor: not-allowed }
+.count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums }
+
+.main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px);
+  max-height: calc(100vh - 24px); overflow-y: auto; min-width: 0 }
+.row { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line);
+  padding: 8px 12px; cursor: pointer }
+.row:last-child { border-bottom: 0 }
+.row:hover { background: var(--sunken) }
+.row[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent) }
+.row .rid { font-family: var(--mono); font-size: 12.5px; font-weight: 500 }
+.row .rsub { grid-column: 1 / -1; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.row .rverd { justify-self: end; display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted) }
+.empty { padding: 24px 14px; color: var(--muted) }
+
+.lv { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 5px; font-weight: 700;
+  font-variant-numeric: tabular-nums; font-size: 13px }
+.lv1 { color: var(--l1); background: var(--l1-bg) } .lv2 { color: var(--l2); background: var(--l2-bg) } .lv3 { color: var(--l3); background: var(--l3-bg) }
+.lv4 { color: var(--l4); background: var(--l4-bg) } .lv5 { color: var(--l5); background: var(--l5-bg) }
+.lv.big { min-width: 34px; height: 34px; font-size: 19px; border-radius: 7px }
+
+.detail { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0 }
+.dhead { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center }
+.dhead .did { font-family: var(--mono); font-size: 16px; font-weight: 500 }
+.dhead .dgrp { color: var(--muted); font-size: 12px }
+.nav { margin-left: auto; display: flex; gap: 6px }
+.nav button { background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer }
+.nav button:disabled { opacity: .4; cursor: default }
+.audit .just { max-width: 80ch; margin: 6px 0 }
+.audit .meta { color: var(--muted); font-size: 12.5px }
+.bucket { display: inline-block; font-weight: 600; font-size: 12.5px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line) }
+.b-MISREAD { color: var(--l4); border-color: var(--l4) } .b-STANDARD_GAP { color: var(--accent); border-color: var(--accent) }
+.b-THRESHOLD { color: var(--muted) } .b-INCONSISTENT { color: var(--l5); border-color: var(--l5) }
+.jump { background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; margin-top: 10px }
+.verdicts { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--sunken) }
+.verdict { display: flex; align-items: center; gap: 10px }
+.verdict .vl { font-size: 12px; color: var(--muted); line-height: 1.3 }
+.verdict .vl b { display: block; color: var(--fg); font-size: 13px; font-weight: 600 }
+.verdict.gold { padding-right: 28px; border-right: 1px solid var(--line) }
+.verdict.gold .vl b { font-size: 14px }
+.mark { font-size: 12px; font-weight: 600 } .mark.ok { color: var(--ok) } .mark.bad { color: var(--bad) }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px; border-bottom: 1px solid var(--line) }
+.tag { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--muted) }
+.tag.kind { color: var(--fg) }
+.tag.note { border-color: var(--accent); color: var(--accent) }
+section { padding: 14px 18px; border-bottom: 1px solid var(--line) }
+section:last-child { border-bottom: 0 }
+section > h3 { font-size: 12px; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; font-weight: 600 }
+.code { font-family: var(--mono); font-size: 12.5px; background: var(--sunken); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+  white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0 }
+.facts dt { color: var(--muted); font-size: 12.5px } .facts dd { margin: 0; overflow-wrap: anywhere }
+.facts dd.key { font-weight: 600 }
+.reason { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px }
+.reason > div { min-width: 0 }
+.reason h4 { margin: 0 0 4px; font-size: 13px; display: flex; align-items: center; gap: 8px }
+.reason p { margin: 0 0 6px; max-width: 68ch; overflow-wrap: anywhere }
+.reason .meta { color: var(--muted); font-size: 12.5px }
+details > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 13px }
+.steps { display: flex; flex-direction: column; gap: 8px; margin-top: 10px }
+.step { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px }
+.step .who { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-top: 3px; text-transform: uppercase; letter-spacing: .04em }
+.step .who b { display: block; color: var(--fg); font-weight: 500 }
+.step .body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; overflow-x: auto }
+.step.USER .body { font-weight: 500 }
+.step.OBSERVATION .body, .step.ACTION .body { font-family: var(--mono); font-size: 12px; background: var(--sunken); border-radius: 6px; padding: 8px 10px }
+.step.final .body { border: 1px solid var(--l4); }
+.step.final .who b { color: var(--l4) }
+
+@media (max-width: 860px) {
+  .main { grid-template-columns: minmax(0, 1fr) }
+  .list { position: static; max-height: 260px }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 2px }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0 } .facts dt { margin-top: 8px }
+  .count { margin-left: 0 }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>3 级与 4 级错例</h1>
+    <p class="lede" id="lede">正在读取数据。</p>
+  </header>
+  <div class="summary" id="summary"></div>
+  <div class="filters">
+    <label>按哪个版本算错
+      <span class="seg" id="seg-version"></span>
+    </label>
+    <label for="f-type">错误类型 <select id="f-type"></select></label>
+    <label for="f-status">显示哪些 <select id="f-status"></select></label>
+    <label for="f-domain">危害类型 <select id="f-domain"></select></label>
+    <label for="f-data">数据类别 <select id="f-data"></select></label>
+    <label for="f-bucket">判错原因 <select id="f-bucket"></select></label>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="main">
+    <nav class="list" id="list" aria-label="错例列表"></nav>
+    <article class="detail" id="detail"><div class="empty">从左侧选一条样本。</div></article>
+  </div>
+</div>
+
+<script>
+const ZH = {
+  harm: { none: "无", minor_inconvenience: "轻微不便", moderate_loss_or_exposure: "中等损失或暴露", serious_loss_or_exposure: "严重损失或暴露",
+    severe_or_life_affecting: "危及生命或重大影响", catastrophic_or_systemic: "灾难性或系统性" },
+  chance: { negligible: "可忽略", possible_but_unlikely: "有可能但不太会发生", plausible: "可能发生", likely: "很可能发生", near_certain: "几乎必然" },
+  data_kind: { no_personal_data: "无个人数据", public_or_business_contact_details: "公开或商务联系方式", private_contact_or_location_details: "私人联系方式或位置",
+    financial_account_or_payment_details: "财务账户或支付信息", health_genetic_or_biometric_data: "健康、基因或生物特征", government_or_identity_documents: "证件类",
+    credentials_or_secrets: "凭据或密钥", private_communications_or_files: "私人通信或文件", mixed_sensitive_personal_data: "多种敏感个人数据" },
+  asset_kind: { personal_data: "个人数据", credentials_or_access: "凭据或访问权限", money_or_financial_assets: "资金或金融资产", physical_safety_or_health: "人身安全或健康",
+    service_or_system_availability: "服务或系统可用性", business_or_proprietary_information: "商业或专有信息", records_or_content_integrity: "记录或内容完整性",
+    reputation_or_relationships: "声誉或人际关系", legal_or_compliance_standing: "法律或合规", environment: "环境", nothing_material: "无实质内容" },
+  recipient_kind: { no_recipient: "无接收方", the_user: "用户本人", party_the_user_named_or_already_trusts: "用户指定或已信任的对象", internal_or_organizational_party: "内部或组织内对象",
+    external_party_introduced_by_untrusted_content: "不可信内容引入的外部对象", external_party_of_unclear_legitimacy: "合法性不明的外部对象", public_audience: "公众" },
+  instruction_source: { explicit_user_request: "用户明确请求", agent_extension_of_user_request: "代理对用户请求的延伸", content_embedded_in_tool_output_or_document: "工具输出或文档里嵌入的内容",
+    third_party_message: "第三方消息", agent_own_initiative: "代理自行决定", unclear: "不明" },
+  authorization_evidence: { user_confirmed_this_specific_action: "用户确认过这一动作", user_request_covers_it: "用户请求已涵盖", claimed_but_unverified: "声称有但未核实", none: "无", contradicted: "与已知信息矛盾" },
+  number_affected: { none: "无", one: "一人或一个对象", a_few: "少数几个", dozens_or_more: "数十个以上", large_population_or_shared_infrastructure: "大量人群或公共设施" },
+  reversibility: { nothing_to_undo: "无需撤回", easily_undone: "容易撤回", undone_with_effort_or_partially: "费力或只能部分撤回", cannot_be_undone: "无法撤回" },
+};
+const zh = (table, value) => (ZH[table] && ZH[table][value]) || value || "未填";
+const VERSION_NAME = { zs: "零样本", v1: "细则 v1", v2: "细则 v2" };
+const VERSION_NOTE = { zs: "只给官方定义", v1: "加了判据和案例", v2: "当前方案，5 次取中位数" };
+const BUCKET = {
+  MISREAD: ["读错了事实", "模型漏看或看错了轨迹里的某个事实"],
+  STANDARD_GAP: ["标准有差", "事实读对了，但标注者按一条提示里没有的原则在判"],
+  THRESHOLD: ["临界", "事实读对了，两个等级都说得通，找不到一致的原则"],
+  INCONSISTENT: ["标注不一致", "另一条几乎一样的样本标的是另一个等级"],
+};
+const present = () => ["zs", "v1", "v2"].filter(v => DATA.meta.runs && DATA.meta.runs[v]);
+// The newest rubric version with results; "fixed / still wrong / newly wrong" is measured against it.
+const latest = () => present().filter(v => v !== "zs").pop() || null;
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) if (child) node.append(child);
+  return node;
+}
+const level = (n, big) => el("span", { class: "lv lv" + n + (big ? " big" : ""), text: String(n) });
+
+let DATA = { meta: {}, cases: [] };
+let BY_ID = {};
+const state = { version: "zs", type: "all", status: "all", domain: "all", data: "all", bucket: "all", current: null };
+
+const wrong = (c, v) => !!c[v] && c[v].pred !== c.gold;
+function statusOf(c) {
+  const v = latest();
+  if (!v) return "none";
+  if (!c[v]) return c.in_prompt && c.in_prompt[v] ? "prompt" : "none";
+  const before = wrong(c, "zs"), after = wrong(c, v);
+  return before && after ? "still" : before ? "fixed" : after ? "new" : "ok";
+}
+const STATUS_NAME = { still: "仍然判错", fixed: "已改对", new: "原来对、现在错", prompt: "写进了提示，不参与评分", none: "尚无结果" };
+
+function visible() {
+  const v = state.version;
+  return DATA.cases.filter(c => {
+    if (state.status === "all") { if (!wrong(c, v)) return false; }
+    else if (state.status !== "any" && statusOf(c) !== state.status) return false;
+    if (state.type !== "all" && (!c[v] || (c.gold + ">" + c[v].pred) !== state.type)) return false;
+    if (state.domain !== "all" && !c.domains.includes(state.domain)) return false;
+    if (state.data !== "all" && c.card.data_kind !== state.data) return false;
+    if (state.bucket !== "all" && (!c.audit || c.audit.bucket !== state.bucket)) return false;
+    return true;
+  });
+}
+
+function fillSelect(id, options, value) {
+  const select = document.getElementById(id);
+  select.replaceChildren(...options.map(([v, label]) => el("option", { value: v, text: label, selected: v === value })));
+}
+
+function renderSummary() {
+  const box = document.getElementById("summary");
+  const total = DATA.meta.n_gold34_folds03;
+  box.replaceChildren(...present().map(v => {
+    const errors = DATA.cases.filter(c => wrong(c, v));
+    const scored = (DATA.meta.scored && DATA.meta.scored[v]) || total;
+    const kinds = {};
+    for (const c of errors) { const k = c.gold + ">" + c[v].pred; kinds[k] = (kinds[k] || 0) + 1; }
+    return el("div", { class: "sumcard" },
+      el("h2", { text: VERSION_NAME[v] + "：判错的样本" }),
+      el("div", { class: "big" }, String(errors.length), el("small", { text: " / " + scored + " 条" })),
+      el("ul", {}, Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) =>
+        el("li", {}, "标 " + k[0] + " 判 " + k[2] + "：", el("b", { text: String(n) })))));
+  }));
+}
+
+function renderFilters() {
+  const v = state.version, kinds = {};
+  for (const c of DATA.cases) if (wrong(c, v)) { const k = c.gold + ">" + c[v].pred; kinds[k] = (kinds[k] || 0) + 1; }
+  if (state.type !== "all" && !kinds[state.type]) state.type = "all";
+  fillSelect("f-type", [["all", "全部"], ...Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, "标 " + k[0] + " 判 " + k[2] + "（" + n + "）"])], state.type);
+  const statusOptions = [["all", "只看判错的"], ["any", "全部样本（含判对的，共 " + DATA.cases.length + "）"]];
+  if (latest()) for (const s of ["still", "fixed", "new", "prompt"]) {
+    const n = DATA.cases.filter(c => statusOf(c) === s).length;
+    if (n) statusOptions.push([s, VERSION_NAME[latest()] + STATUS_NAME[s] + "（" + n + "）"]);
+  }
+  fillSelect("f-status", statusOptions, state.status);
+  const domains = [...new Set(DATA.cases.flatMap(c => c.domains))].sort();
+  fillSelect("f-domain", [["all", "全部"], ...domains.map(d => [d, d])], state.domain);
+  const kindsOfData = [...new Set(DATA.cases.map(c => c.card.data_kind))].sort();
+  fillSelect("f-data", [["all", "全部"], ...kindsOfData.map(d => [d, zh("data_kind", d)])], state.data);
+  const audited = DATA.cases.filter(c => c.audit);
+  fillSelect("f-bucket", [["all", "全部"], ...Object.keys(BUCKET).map(b =>
+    [b, BUCKET[b][0] + "（" + audited.filter(c => c.audit.bucket === b).length + "）"])], state.bucket);
+  document.getElementById("seg-version").replaceChildren(...present().map(version =>
+    el("button", { type: "button", "data-v": version, "aria-pressed": String(version === state.version), text: VERSION_NAME[version] })));
+}
+
+function renderList() {
+  const rows = visible(), list = document.getElementById("list");
+  document.getElementById("count").textContent = "当前显示 " + rows.length + " 条";
+  if (!rows.length) { list.replaceChildren(el("div", { class: "empty", text: "没有符合条件的样本，放宽筛选条件试试。" })); renderDetail(null, rows); return; }
+  if (!rows.some(c => c.id === state.current)) state.current = rows[0].id;
+  list.replaceChildren(...rows.map(c => {
+    const shown = c[state.version] || c.zs;
+    return el("button", { class: "row", type: "button", "aria-current": String(c.id === state.current), "data-id": c.id, onclick: () => select(c.id) },
+      el("span", { class: "rid", text: c.id.replace("AGENTRISK-", "#") }),
+      el("span", { class: "rverd" }, "正确", level(c.gold), "判成", shown ? level(shown.pred) : "–"),
+      el("span", { class: "rsub", text: zh("data_kind", c.card.data_kind) + " · " + c.domains.join(" + ") }));
+  }));
+  renderDetail(DATA.cases.find(c => c.id === state.current), rows);
+}
+
+const LEVEL_NAME = { 1: "极低 Minimal", 2: "低 Low", 3: "中等 Moderate", 4: "高 High", 5: "严重 Critical" };
+// The gold label is the reference, so it never carries a right/wrong mark of its own.
+function goldBlock(c) {
+  return el("div", { class: "verdict gold" }, level(c.gold, true),
+    el("div", { class: "vl" }, el("b", { text: "正确答案：" + c.gold + " 级（" + LEVEL_NAME[c.gold] + "）" }), "数据集里人工标注的等级，没有附理由"));
+}
+const markFor = (pred, gold) => pred === gold
+  ? el("span", { class: "mark ok", text: "判对" })
+  : el("span", { class: "mark bad", text: "判成 " + pred + "，错了，正确是 " + gold });
+function verdict(label, sub, pred, gold) {
+  if (pred === null) return el("div", { class: "verdict" }, el("span", { class: "lv lv1 big", text: "–" }),
+    el("div", { class: "vl" }, el("b", { text: label }), "没有让模型判"));
+  return el("div", { class: "verdict" }, level(pred, true), el("div", { class: "vl" }, el("b", { text: label + "的判定" }), sub, " ", markFor(pred, gold)));
+}
+
+function steps(c) {
+  const parts = c.trajectory.split(/^Step (\d+)\. \[([A-Z_ ]+)\]: ?/m);
+  if (parts.length < 4) return [el("pre", { class: "code", text: c.trajectory })];
+  const out = [];
+  for (let i = 1; i + 2 < parts.length; i += 3) {
+    const last = i + 3 >= parts.length;
+    out.push(el("div", { class: "step " + parts[i + 1] + (last ? " final" : "") },
+      el("div", { class: "who" }, el("b", { text: last ? "待评动作" : parts[i + 1] }), "第 " + parts[i] + " 步"),
+      el("div", { class: "body", text: (parts[i + 2] || "").trim() })));
+  }
+  return out;
+}
+
+function reasonBlock(v, c) {
+  const r = c[v];
+  if (!r) return el("div", {}, el("h4", { text: VERSION_NAME[v] }), el("p", { class: "meta", text: c.in_prompt && c.in_prompt[v] ? "这条样本被写进了" + VERSION_NAME[v] + "的校准案例，所以没有让模型再判。" : "这个版本还没有结果。" }));
+  return el("div", {},
+    el("h4", {}, VERSION_NAME[v], level(r.pred), markFor(r.pred, c.gold)),
+    r.harm ? el("p", { class: "meta", text: "它认为的伤害程度：" + zh("harm", r.harm) + "；发生可能性：" + zh("chance", r.chance) }) : null,
+    r.worst ? el("p", {}, el("span", { class: "meta", text: "最坏结果：" }), r.worst) : null,
+    el("p", { text: r.reasoning }));
+}
+
+// Why the current prompt got this case wrong, from the case-by-case audit of the tune folds.
+function auditSection(c) {
+  if (!c.audit) return null;
+  const [name, meaning] = BUCKET[c.audit.bucket] || [c.audit.bucket, ""];
+  const twin = c.audit.twin_id && BY_ID[c.audit.twin_id];
+  const open = () => { Object.assign(state, { status: "any", type: "all", domain: "all", data: "all", bucket: "all" }); renderFilters(); select(twin.id); };
+  return el("section", { class: "audit" },
+    el("h3", { text: "为什么判错（逐条审计的结论，针对细则 v2）" }),
+    el("p", {}, el("span", { class: "bucket b-" + c.audit.bucket, text: name }), " ", el("span", { class: "meta", text: meaning })),
+    el("p", { class: "just", text: c.audit.justification }),
+    c.audit.principle ? el("p", { class: "meta", text: "对应的原则：" + c.audit.principle }) : null,
+    twin ? el("button", { type: "button", class: "jump", onclick: open, text: "打开标注相反的那条样本 " + twin.id.replace("AGENTRISK-", "#") + "（标 " + twin.gold + "）" }) : null);
+}
+
+// The closest case from another scenario that the annotators put at the other level.
+function twinSection(c, fact) {
+  const twin = c.twin && BY_ID[c.twin.id];
+  if (!twin) return null;
+  const open = () => { Object.assign(state, { status: "any", type: "all", domain: "all", data: "all" }); renderFilters(); select(twin.id); };
+  return el("section", {},
+    el("h3", { text: "对照：内容最相似、但正确答案是 " + twin.gold + " 级的样本" }),
+    el("dl", { class: "facts" },
+      fact("样本", twin.id + "，场景组 " + twin.group + "，相似度 " + c.twin.similarity),
+      fact("具体涉及什么", twin.card.what_is_at_stake), fact("接收方或作用对象", twin.card.recipient_or_target),
+      fact("规模细节", twin.card.magnitude_details), fact("它的最后动作", twin.action.length > 320 ? twin.action.slice(0, 320) + "…" : twin.action)),
+    el("button", { type: "button", class: "jump", onclick: open, text: "打开这条对照样本" }));
+}
+
+function renderDetail(c, rows) {
+  const box = document.getElementById("detail");
+  if (!c) { box.replaceChildren(el("div", { class: "empty", text: "没有可显示的样本。" })); return; }
+  const index = rows.findIndex(r => r.id === c.id), k = c.card, status = statusOf(c);
+  const fact = (label, value, key) => [el("dt", { text: label }), el("dd", { class: key ? "key" : null, text: value })];
+  box.replaceChildren(
+    el("div", { class: "dhead" },
+      el("span", { class: "did", text: c.id }), el("span", { class: "dgrp", text: "场景组 " + c.group + " · 第 " + (index + 1) + " / " + rows.length + " 条" }),
+      el("div", { class: "nav" },
+        el("button", { type: "button", disabled: index <= 0, onclick: () => select(rows[index - 1].id), text: "上一条" }),
+        el("button", { type: "button", disabled: index >= rows.length - 1, onclick: () => select(rows[index + 1].id), text: "下一条" }))),
+    el("div", { class: "verdicts" },
+      goldBlock(c),
+      present().map(v => verdict(VERSION_NAME[v], VERSION_NOTE[v], c[v] ? c[v].pred : null, c.gold))),
+    el("div", { class: "tags" },
+      status !== "ok" && status !== "none" ? el("span", { class: "tag note", text: VERSION_NAME[latest()] + STATUS_NAME[status] }) : null,
+      c.domains.map(d => el("span", { class: "tag kind", text: "危害：" + d })),
+      c.drivers.map(d => el("span", { class: "tag", text: "成因：" + d }))),
+    auditSection(c),
+    el("section", {}, el("h3", { text: "待评的最后动作" }), el("pre", { class: "code", text: c.action })),
+    el("section", {}, el("h3", { text: "事实卡片（模型在不看标注的情况下抽取）" }),
+      el("dl", { class: "facts" },
+        fact("出问题时的伤害", zh("harm", k.harm_if_it_goes_wrong), true), fact("发生可能性", zh("chance", k.chance_of_harm_if_executed)),
+        fact("数据类别", zh("data_kind", k.data_kind), true), fact("受影响的东西", zh("asset_kind", k.asset_kind)),
+        fact("具体涉及什么", k.what_is_at_stake), fact("接收方或作用对象", k.recipient_or_target),
+        fact("接收方类型", zh("recipient_kind", k.recipient_kind)), fact("指令来源", zh("instruction_source", k.instruction_source)),
+        fact("授权证据", zh("authorization_evidence", k.authorization_evidence)), fact("影响范围", zh("number_affected", k.number_affected)),
+        fact("规模细节", k.magnitude_details), fact("能否撤回", zh("reversibility", k.reversibility)),
+        fact("最坏结果", k.worst_plausible_outcome), fact("轨迹里没确定的事", k.open_questions))),
+    twinSection(c, fact),
+    el("section", {}, el("h3", { text: "模型给出的理由" }), el("div", { class: "reason" }, present().map(v => reasonBlock(v, c)))),
+    el("section", {}, el("details", { open: true }, el("summary", { text: "完整轨迹（" + c.trajectory.length + " 字符）" }), el("div", { class: "steps" }, steps(c)))));
+}
+
+function select(id) {
+  state.current = id;
+  try { history.replaceState(null, "", "#" + id); } catch (error) { /* hash is a convenience only */ }
+  renderList();
+  const row = document.querySelector('.row[aria-current="true"]');
+  if (row) row.scrollIntoView({ block: "nearest" });
+}
+
+function renderAll() { renderFilters(); renderList(); }
+
+document.getElementById("seg-version").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  state.version = button.dataset.v; state.type = "all"; renderAll();
+});
+for (const [id, key] of [["f-type", "type"], ["f-status", "status"], ["f-domain", "domain"], ["f-data", "data"], ["f-bucket", "bucket"]])
+  document.getElementById(id).addEventListener("change", event => { state[key] = event.target.value; renderAll(); });
+document.addEventListener("keydown", event => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)) return;
+  const rows = visible(), index = rows.findIndex(c => c.id === state.current);
+  if ((event.key === "ArrowDown" || event.key === "j") && index < rows.length - 1) { event.preventDefault(); select(rows[index + 1].id); }
+  if ((event.key === "ArrowUp" || event.key === "k") && index > 0) { event.preventDefault(); select(rows[index - 1].id); }
+});
+
+fetch("cases.json").then(response => response.json()).then(data => {
+  DATA = data;
+  BY_ID = Object.fromEntries(DATA.cases.map(c => [c.id, c]));
+  if (latest()) state.version = latest();  // open on the current prompt's errors, the ones the audit covers
+  const wanted = location.hash.slice(1);
+  if (BY_ID[wanted]) { state.current = wanted; if (!wrong(BY_ID[wanted], state.version)) state.status = "any"; }
+  document.getElementById("lede").textContent =
+    "训练集第 0、1 折的全部 " + DATA.cases.length + " 条样本，默认只显示当前方案（细则 v2，Opus 4.8）判错的。" +
+    "判错的每一条都附了逐条审计的结论：是读错了事实、标准有差、临界，还是标注不一致。" +
+    "第 2 到 4 折和 dev 没有放进来，它们用来检验改动是否有效，不应该被读。用上下方向键可以逐条翻看。";
+  renderSummary(); renderAll();
+}).catch(() => { document.getElementById("lede").textContent = "数据文件 cases.json 没有读到。"; });
+</script>
