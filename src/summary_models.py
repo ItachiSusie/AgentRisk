@@ -5,7 +5,7 @@ metrics.json (recompute with `python src/evaluate.py <run_dir>`), except the two
 say otherwise:
 
 - 「未复算」: dev scores the AgentRiskUpdate package reports without a submission, copied from
-  docs/merge-agentriskupdate/source/dev_results.md;
+  docs/merge-agentriskupdate/source/v3/dev_results.md;
 - the Task 3 feedback scores: a judge model's 1-5 ratings, read from each run's report.txt.
 
 dev and train-CV numbers are never put in the same column (plan section 5.1, rule 6).
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 CHANGELOG = ROOT / "prompts" / "single" / "CHANGELOG-agentriskupdate.md"
-DEV_RESULTS = "docs/merge-agentriskupdate/source/dev_results.md"
+DEV_RESULTS = "docs/merge-agentriskupdate/source/v3/dev_results.md"
 NOT_MODELS = {"_smoke", "analysis", "factor"}
 MAIN_MODEL = "deepseek-flash"
 # lineages already in the main deepseek-flash table of make_summary.py
@@ -41,25 +41,10 @@ STRATEGIES = (["zero-shot"] + ["few-shot-random-s0-k{}".format(k) for k in (3, 5
 STRATEGY_RE = re.compile(r"^(zero-shot|few-shot-[a-z0-9-]+?-k\d+)-(.+)$")
 
 # AgentRiskUpdate dev scores that have no submission, so no predictions to recompute.
-# (task, time UTC-5, model, configuration, score as reported); source: DEV_RESULTS.
+# (task, time UTC-5, model, configuration, score as reported); source: DEV_RESULTS. Package v3 added
+# submissions for every other row, which are now imported under results/ and recomputed.
 NOT_RECOMPUTED = [
-    ("task1", "12-02 03:23–03:37", "claude-haiku-5-5", "`rubric_v2`，5 次取中位数（单次 0.189–0.203）", "0.196"),
-    ("task1", "12-02 20:10–20:36", "claude-opus-4-8", "`rubric_v2_zs` 零样本", "0.154"),
-    ("task1", "12-02 20:10–20:36", "claude-opus-4-8", "`rubric_v2_zs` + BM25 k3", "0.168"),
-    ("task1", "12-02 20:10–20:36", "claude-opus-4-8", "`rubric_v2_zs` + BM25 k5", "0.154"),
-    ("task1", "12-02 20:10–20:36", "claude-opus-4-8", "`rubric_v2_zs` + BM25 k10", "0.161"),
-    ("task1", "12-02 20:10–20:36", "claude-opus-4-8", "`rubric_v2_zs` + BM25 k20", "0.154"),
-    ("task1", "12-03 03:45–03:52", "claude-opus-4-8", "`rubric_v2_zs` + TF-IDF k10", "0.189"),
     ("task1", "12-02 00:31", "claude-opus-4-8", "本仓库的 `zero_shot_facts_v4`", "0.217"),
-    ("task2a", "12-02 18:29–18:34", "claude-opus-4-8", "`domains_v1`，只用模型", "0.885"),
-    ("task2a", "12-02 20:52–21:11", "claude-opus-4-8", "`domains_v1` + BM25 k5，只用模型 / 加 Task 1", "0.870 / 0.877"),
-    ("task2a", "12-02 20:52–21:11", "claude-opus-4-8", "`domains_v1` + BM25 k10，只用模型 / 加 Task 1", "0.893 / 0.900"),
-    ("task2a", "12-02 20:52–21:11", "claude-opus-4-8", "`domains_v1` + BM25 k20，只用模型 / 加 Task 1", "0.892 / 0.899"),
-    ("task2a", "12-02 23:18–23:32", "claude-opus-4-8", "`domains_v4`，只用模型", "0.872"),
-    ("task2a", "12-02 23:18–23:32", "claude-opus-4-8", "`domains_v4` + TF-IDF k10，只用模型", "0.890"),
-    ("task2a", "12-02 23:40–23:46", "deepseek-v4.1-flash", "`domains_v4`，只用模型 / 加 Task 1", "0.868 / 0.875"),
-    ("task2a", "12-02 23:40–23:46", "deepseek-v4.1-flash", "`domains_v4` + TF-IDF k10，只用模型 / 加 Task 1", "0.906 / 0.913"),
-    ("task2b", "12-03 02:40–02:50", "claude-opus-4-8", "`drivers_v2` 零样本", "0.817"),
 ]
 # dev runs of AgentRiskUpdate, counted from DEV_RESULTS ("加 Task 1" re-scores the same output and is
 # not counted again): Task 1 9, Task 2a 8, Task 2b 3, Task 3 1.
@@ -183,8 +168,11 @@ def other_models_table(dev_latest, task, field, extra_runs, base):
         text = score_text(r, field)
         if task == "task3":
             text += "（准确率 {:.3f}）".format(r["metrics"]["task3_accuracy"])
+        if r["config"].get("settings", {}).get("refused_default") is not None:
+            text += "（拒答的例子按默认值 {} 计分，见 config）".format(r["config"]["settings"]["refused_default"])
+        model = r["model"] + ("（全名是推定的，见 config 的 model_note）" if r["config"].get("model_note") else "")
         lines.append("| {} | `{}` | {} | {} | {} | `{}` |".format(
-            r["model"], r["experiment"], text, delta_text(r["metrics"][field], base),
+            model, r["experiment"], text, delta_text(r["metrics"][field], base),
             "AgentRiskUpdate 导入" if r["imported"] else "本仓库", rel(r["dir"])))
     return "\n".join(lines)
 
@@ -243,7 +231,12 @@ def dev_use_count(runs):
     smoke = [p for p in (RESULTS / "_smoke").rglob("metrics.json")  # src/: _smoke/<task>/..., harness/: _smoke/<model>/<task>/...
              if _json(p).get("split") == "dev"]
     imported = [r for r in runs if r["split"] == "dev" and r["imported"]]
-    return len(ours), len(smoke), len(imported)
+    # a -sevgate-either folder re-scores the output of its twin without the suffix (same model, task, run_id):
+    # one more folder, not one more dev call
+    names = {(r["model"], r["task"], r["experiment"], r["run_id"]) for r in imported}
+    rescored = [r for r in imported if r["experiment"].endswith("-sevgate-either")
+                and (r["model"], r["task"], r["experiment"][:-len("-sevgate-either")], r["run_id"]) in names]
+    return len(ours), len(smoke), len(imported) - len(rescored), len(imported)
 
 
 def sections(main_batch_end):
@@ -251,7 +244,7 @@ def sections(main_batch_end):
     runs = scored_runs()
     dev_latest = latest([r for r in runs if r["split"] == "dev"])
     verdicts = changelog_verdicts()
-    n_ours, n_smoke, n_imported = dev_use_count(runs)
+    n_ours, n_smoke, n_imported, n_folders = dev_use_count(runs)
 
     parts = [INTRO]
     for task, (field, metric, lower_better) in TASKS.items():
@@ -279,7 +272,7 @@ def sections(main_batch_end):
     if feedback:
         parts.append(FEEDBACK_INTRO + feedback + "\n")
     parts.append(COUNT.format(ours=n_ours, smoke=n_smoke, theirs=AGENTRISKUPDATE_DEV_USES,
-                              imported=n_imported, src=DEV_RESULTS))
+                              imported=n_imported, folders=n_folders, src=DEV_RESULTS))
     return "\n".join(parts)
 
 
@@ -322,6 +315,6 @@ COUNT = """## dev 使用次数
 
 - 本仓库：{ours} 次完整 dev 运行（`results/` 下 split = dev、没有 `origin.json` 的运行，不含 `single-merged` 这类拼接产物），
   另有 {smoke} 次部分样本的试跑在 `results/_smoke/` 下。
-- AgentRiskUpdate：{theirs} 次（按 `{src}` 数；「加 Task 1」是同一份输出重新打分，不另计）。其中 {imported} 次有提交包，已导入 `results/` 并复算。
+- AgentRiskUpdate：{theirs} 次（按 `{src}` 数；「加 Task 1」是同一份输出重新打分，不另计）。其中 {imported} 次有提交包，已导入 `results/` 并复算，共 {folders} 个目录（2a 的「加 Task 1」版本各占一个 `-sevgate-either` 目录，不另计次数）。
 
 """

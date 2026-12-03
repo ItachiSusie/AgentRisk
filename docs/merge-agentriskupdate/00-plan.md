@@ -3,14 +3,24 @@
 - **日期**：2026-12-04（第三版）。
   - 第二版按侧聊更正修订。
   - 第三版改用队友的新版包，主要变化是有了真实运行时间、prompt 版本记录和 dev 提交包。
-- **状态**：**已执行**（2026-12-04，分支 `feat/merge-agentriskupdate`）。执行时有两处和原方案不同，本文已同步更新：
+- **状态**：**已执行**（2026-12-04，分支 `feat/merge-agentriskupdate`）。执行时有以下几处和原方案不同，本文已同步更新：
   - OpenRouter 模型目录保留版本号，叫 `deepseek-v4.1-flash-1017-openrouter`；
   - 事实卡片放在同一个目录 `results/analysis/task1/fact-cards/`。
   - `harness.gate` 要读逐例明细 `details.jsonl`，原包没有这些文件，所以导入的运行只能用 `src/paired_bootstrap.py` 比较（已改成支持 train-CV 和 Task 3）；新跑的运行两者都能用。
   - SUMMARY 的主表固定取 2026-11-04 那一批运行，因为「主要结论」引的是这批数字；之后同 prompt 的重跑（2026-11-10）不替换主表。
-- **来源文件夹**：`/Users/CS/AgentRisk/AgentRiskUpdate/`，下文简称「他的包」。
-  - 旧包改名为 `/Users/CS/AgentRisk/AgentRiskUpdate-old`。核对过它的文件都在新包里（内容只差换行符和 README 多两句），已移到废纸篓。
-  - `~/Downloads/AgentRiskAnother` 是旧包的副本。
+- **第三版增量**（2026-12-04，提交 F）：第三版包比第二版多 21 个 dev 提交包，`docs/dev_results.md` 改成每行都有提交包、四位小数。
+  - 21 个都已导入，`src/evaluate.py` 复算的分数全部等于四位小数。命令是 `python src/import_agentriskupdate.py --only dev-v3`。
+  - 第二版导入的 39 个运行和 2 个分析目录，`origin.json` 只追加了 `package_version` 等字段（`--only annotate-v2`），已有的值没改。
+  - 原件归档：`source/` 根目录是第二版，`source/v3/` 是第三版改了的两个文件，见 `source/VERSIONS.md`。
+  - 和事先设想不同的三点：
+    - Task 1 和 2a 的 BM25 能用 `harness.run` 复现（`AGENTRISK_FIXED_SELECTION` / `AGENTRISK_SELECTIONS` 指向 `data/fewshot/bm25_dev_top20.json`），命令写在各目录 `config.json`；只有 2b 不能。用假模型试跑过，prompt 里正好是选择文件的前 k 个邻居。
+    - dev 上的 DeepSeek 运行，包里只写了「DeepSeek v4.1 flash」。模型全名按同日 train-CV 运行推定为 `deepseek/deepseek-v4.1-flash-1017@DeepInfra`，`config.json` 的 `model_note` 写明是推定的。
+    - `domains_v1`、`domains_v4` 零样本的「只用模型」和「加 Task 1」两个提交包预测完全相同。
+  - 唯一仍没有提交包的 dev 分数：本仓库的 `zero_shot_facts_v4` 在 opus-4-8 上的 0.217。
+- **来源文件夹**（下文简称「他的包」，指第二版）：
+  - 第二版：`/Users/CS/AgentRisk/AgentRiskUpdate-v2`（原名 `AgentRiskUpdate`，只改了名）。合并 A–E 用的是它。
+  - 第三版：`/Users/CS/AgentRisk/AgentRiskUpdate-v3`，复制自 `~/Downloads/AgentRisk 2`。导入脚本的默认来源已改成它。
+  - 第一版：原 `AgentRiskUpdate-old`。它的文件都在第二版里（内容只差换行符和 README 多两句），已移到废纸篓。`~/Downloads/AgentRiskAnother` 是它的副本。
 
 ---
 

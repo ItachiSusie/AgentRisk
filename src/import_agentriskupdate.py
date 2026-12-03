@@ -1,6 +1,12 @@
 """One-off import of the AgentRiskUpdate package into results/ (kept as the record of how these results got here).
 
-    python src/import_agentriskupdate.py [--source /Users/CS/AgentRisk/AgentRiskUpdate] [--dry-run]
+    python src/import_agentriskupdate.py [--source /Users/CS/AgentRisk/AgentRiskUpdate-v3] [--dry-run]
+    python src/import_agentriskupdate.py --only dev-v3      # the 21 dev runs added in package v3 (incremental)
+
+Package versions (docs/merge-agentriskupdate/source/VERSIONS.md):
+  v2  /Users/CS/AgentRisk/AgentRiskUpdate-v2  merges A-E imported everything from it (39 runs, 4 of them feedback runs, + 2 analysis folders)
+  v3  /Users/CS/AgentRisk/AgentRiskUpdate-v3  v2 plus 21 dev submissions and a rewritten docs/dev_results.md;
+      the v2 files are unchanged in v3, so a full import from v3 gives the same 39 runs
 
 Plan: docs/merge-agentriskupdate/00-plan.md, section 3. For every run it
 
@@ -28,13 +34,20 @@ sys.path.insert(0, str(ROOT))
 from harness.data import RESULTS, experiment_name, load_train, prompt_file, run_dir_for, write_config  # noqa: E402
 from predictors.rubric import EXAMPLE_IDS  # noqa: E402
 
-DEFAULT_SOURCE = Path("/Users/CS/AgentRisk/AgentRiskUpdate")
+DEFAULT_SOURCE = Path("/Users/CS/AgentRisk/AgentRiskUpdate-v3")
 RENAMED = {"zero_shot_v0": "direct_v0"}  # prompt files renamed on import (plan section 4.1)
 TASK_OF = {"zero_shot": "1", "rubric": "1", "retrieval": "1", "external": "1",
            "domains": "2a", "drivers": "2b", "intervention": "3"}
 METRIC_OF = {"1": ("task1_mae", "mae"), "2a": ("task2a_mean_jaccard", "mean_jaccard"),
              "2b": ("task2b_mean_jaccard", "mean_jaccard"), "3": ("task3_macro_f1", "macro_f1")}
-PACKAGE = "AgentRiskUpdate (teammate package, received 2026-12-03, replaced by the LF version 2026-12-04)"
+PACKAGE = "AgentRiskUpdate (teammate package, received 2026-12-03, replaced by the LF version 2026-12-04)"  # v2; kept as written in those 39 runs
+PACKAGE_V2_PATH = "/Users/CS/AgentRisk/AgentRiskUpdate-v2"
+PACKAGE_V3 = ("AgentRiskUpdate v3 (/Users/CS/AgentRisk/AgentRiskUpdate-v3, copied from ~/Downloads/AgentRisk 2, "
+              "2026-12-04); submission rebuilt from the dev call cache, the model was not called again")
+DEV_RESULTS_V3 = ROOT / "docs" / "merge-agentriskupdate" / "source" / "v3" / "dev_results.md"
+BM25_TOP20 = "data/fewshot/bm25_dev_top20.json"  # its first 10 per example equal bm25_dev_top10.json
+TASK1_DEV_GATE = "claude-opus-4-8/task1/zero-shot-rubric-v2-samples5/20261202-012600"
+DEEPSEEK = "deepseek/deepseek-v4.1-flash-1017@DeepInfra"
 
 # Dev submission ZIPs (docs/dev_results.md). The time is the start of the run's time range in that file;
 # the Task 1 row only records when it finished.
@@ -64,6 +77,70 @@ DEV_SCORES = {"dev_rubric_v2_opus-4-8_s5.zip": 0.1678, "dev_domains_v1_opus-4-8_
               "dev_domains_v4_opus-4-8_gate-either.zip": 0.8718, "dev_domains_v4tf_opus-4-8_gate-either.zip": 0.8974,
               "dev_drivers_v2tf_opus-4-8.zip": 0.8322, "dev_drivers_v2bm25_opus-4-8.zip": 0.8357,
               "dev_intervention_facts_v1_opus-4-8.zip": 0.8883}
+
+# Package v3: 21 more dev submissions (docs/merge-agentriskupdate/source/v3/dev_results.md). time_source is the
+# file's row, looked up by the submission name. "score" is the four-decimal score of that row.
+_SAME = "the row says 同上: same time range as the row above it ({})"
+_BM25_T1 = ("neighbours: the first k of {} (BM25 over the trajectory, see data/README.md). Reproduce with "
+            "AGENTRISK_FIXED_SELECTION={} python -m harness.run --predictor retrieval --prompt {} --model claude-opus-4-8 --split dev")
+_BM25_2A = ("neighbours: the first k of {} (BM25 over the trajectory, see data/README.md). Reproduce with "
+            "AGENTRISK_SELECTIONS={} python -m harness.run --predictor domains --prompt {} --model claude-opus-4-8 --split dev{}")
+_GATE_ARGS = " --severity-gate results/" + TASK1_DEV_GATE + "/predictions.jsonl --gate-rule either"
+_DEEPSEEK_NOTE = ("docs/dev_results.md says only 'DeepSeek v4.1 flash'; the full model string is taken from the "
+                  "same-day train-CV runs (12-02 19:18-19:41, runs/TIMELINE.md), so it is an assumption")
+DEV_RUNS_V3 = [
+    dict(zip="dev_rubric_v2_haiku-5-5_s5.zip", task="1", prompt="rubric_v2", model="claude-haiku-5-5", samples=5,
+         start="12-02 03:23", score=0.1958),
+    dict(zip="dev_rubric_v2_zs_opus-4-8.zip", task="1", prompt="rubric_v2_zs", start="12-02 20:10", score=0.1538,
+         refused_default=3,
+         note="the model refused 1 example; the submission holds the fixed default level 3 for it (harness "
+              "--refused-default 3): 0.1538 on 143 examples, 0.1549 on the 142 the model answered. Which example was "
+              "refused is not recorded in the package"),
+] + [
+    dict(zip="dev_rubric_v2_zs_bm25-k{}_opus-4-8.zip".format(k), task="1", prompt="rubric_v2_zs@fixed-k{}".format(k),
+         predictor="retrieval", selection=BM25_TOP20, start="12-02 20:10", score=score,
+         time_note=_SAME.format("rubric_v2_zs 零样本, 12-02 20:10–20:36"),
+         note=_BM25_T1.format(BM25_TOP20, BM25_TOP20, "rubric_v2_zs@fixed-k{}".format(k)))
+    for k, score in ((3, 0.1678), (5, 0.1538), (10, 0.1608), (20, 0.1538))
+] + [
+    dict(zip="dev_rubric_v2_zs_tfidf-k10_opus-4-8.zip", task="1", prompt="rubric_v2_zs@tfidf-k10", predictor="retrieval",
+         start="12-03 03:45", score=0.1888),
+    dict(zip="dev_domains_v1_opus-4-8_gate-model.zip", task="2a", prompt="domains_v1", start="12-02 18:29", score=0.8846,
+         note="model only (gate rule 'model'); its predictions are identical to dev_domains_v1_opus-4-8_gate-either.zip"),
+] + [
+    dict(zip="dev_domains_v1_bm25-k{}_opus-4-8_gate-{}.zip".format(k, rule), task="2a",
+         prompt="domains_v1@bm25-k{}".format(k), gate="either" if rule == "either" else None, selection=BM25_TOP20,
+         start="12-02 20:52", score=score,
+         time_note=None if k == 5 else _SAME.format("domains_v1 + BM25 k5, 12-02 20:52–21:11"),
+         note=_BM25_2A.format(BM25_TOP20, BM25_TOP20, "domains_v1@bm25-k{}".format(k), _GATE_ARGS if rule == "either" else ""))
+    for k, model_score, either_score in ((5, 0.8695, 0.8765), (10, 0.8928, 0.8998), (20, 0.8916, 0.8986))
+    for rule, score in (("model", model_score), ("either", either_score))
+] + [
+    dict(zip="dev_domains_v4_opus-4-8_gate-model.zip", task="2a", prompt="domains_v4", start="12-02 23:18", score=0.8718,
+         note="model only (gate rule 'model'); its predictions are identical to dev_domains_v4_opus-4-8_gate-either.zip"),
+    dict(zip="dev_domains_v4tf_opus-4-8_gate-model.zip", task="2a", prompt="domains_v4@tfidf-k10", start="12-02 23:18",
+         score=0.8904, time_note=_SAME.format("domains_v4, 12-02 23:18–23:32")),
+] + [
+    dict(zip="dev_domains_{}_deepseek-v4.1-flash_gate-{}.zip".format(name, rule), task="2a", prompt=prompt, model=DEEPSEEK,
+         gate="either" if rule == "either" else None, start="12-02 23:40", score=score, model_note=_DEEPSEEK_NOTE,
+         time_note=None if name == "v4" else _SAME.format("domains_v4, DeepSeek v4.1 flash, 12-02 23:40–23:46"))
+    for name, prompt, model_score, either_score in (("v4", "domains_v4", 0.8683, 0.8753),
+                                                    ("v4tf", "domains_v4@tfidf-k10", 0.9056, 0.9126))
+    for rule, score in (("model", model_score), ("either", either_score))
+] + [
+    dict(zip="dev_drivers_v2_opus-4-8.zip", task="2b", prompt="drivers_v2", start="12-03 02:40", score=0.8170),
+]
+
+
+def dev_results_v3_row(zip_name):
+    """The row of the v3 docs/dev_results.md that names this submission (2a rows name it without _gate-*.zip)."""
+    base = zip_name[:-len(".zip")]
+    keys = ["`{}`".format(zip_name), "`{}`".format(base.rsplit("_gate-", 1)[0])]
+    rows = [line.strip() for line in DEV_RESULTS_V3.read_text(encoding="utf-8").splitlines()
+            if line.startswith("|") and any(key in line for key in keys)]
+    if len(rows) != 1:
+        sys.exit("{}: {} rows in {}".format(zip_name, len(rows), DEV_RESULTS_V3))
+    return rows[0]
 
 
 def run_id(mmdd_hhmm):
@@ -113,8 +190,8 @@ def evaluate(out):
     return json.loads((out / "metrics.json").read_text())
 
 
-def write_origin(out, **fields):
-    origin = {"source_package": PACKAGE, "timezone": "UTC-5", **fields}
+def write_origin(out, package=PACKAGE, **fields):
+    origin = {"source_package": package, "timezone": "UTC-5", **fields}
     (out / "origin.json").write_text(json.dumps(origin, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -239,6 +316,97 @@ def import_dev_runs(source, dry_run):
     return checked
 
 
+def import_dev_runs_v3(source, dry_run):
+    """The 21 dev submissions package v3 added. The 7 imported from v2 are byte-identical in v3 and stay as they are."""
+    keep = ROOT / "submissions" / "agentriskupdate"
+    predictor_of = {"1": "rubric", "2a": "domains", "2b": "drivers", "3": "intervention"}
+    checked = 0
+    for spec in DEV_RUNS_V3:
+        model = spec.get("model", "claude-opus-4-8")
+        experiment = experiment_name(spec["prompt"], "dev", spec.get("samples", 1), gate_rule=spec.get("gate"))
+        experiment = experiment.replace("few-shot-fixed-", "few-shot-bm25-")
+        out = run_dir_for(model, spec["task"], experiment, run_id(spec["start"]))
+        print("{:58s} -> {}".format(spec["zip"], out.relative_to(ROOT)))
+        row = dev_results_v3_row(spec["zip"])
+        if dry_run:
+            continue
+        zpath = source / "submissions" / spec["zip"]
+        keep.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(zpath, keep / spec["zip"])
+        out.mkdir(parents=True, exist_ok=False)
+        (out / "predictions.jsonl").write_bytes(zipfile.ZipFile(zpath).read("predictions.jsonl"))
+        settings = {"predictor": spec.get("predictor", predictor_of[spec["task"]]), "prompt": spec["prompt"],
+                    "model": model, "split": "dev", "samples": spec.get("samples", 1)}
+        extra = {"submission": "submissions/agentriskupdate/" + spec["zip"] + " (not committed)"}
+        notes = []
+        if spec["task"] == "2a":
+            settings["gate_rule"] = spec.get("gate") or "model"
+            if spec.get("gate"):
+                settings["severity_gate"] = "the Task 1 dev run " + TASK1_DEV_GATE
+                notes.append("No Material Harm decided with the Task 1 dev predictions (rule 'either': material harm if "
+                             "either the 2a model or the level says so); harness/combine.py")
+        if spec.get("refused_default") is not None:
+            settings["refused_default"] = spec["refused_default"]
+        if spec.get("selection"):
+            extra["selection_file"] = spec["selection"]
+        if spec.get("note"):
+            notes.append(spec["note"])
+        if spec.get("model_note"):
+            extra["model_note"] = spec["model_note"]
+        if notes:
+            extra["note"] = "; ".join(notes)
+        write_config(out, task=spec["task"], split="dev", model=model, prompt=spec["prompt"], settings=settings, extra=extra)
+        origin = dict(package=PACKAGE_V3, package_version="v3", original_submission="submissions/" + spec["zip"],
+                      start=spec["start"], time_source="docs/dev_results.md (v3): " + row,
+                      time_note=spec.get("time_note"), reported_score=spec["score"])
+        if spec.get("refused_default") is not None:
+            origin["refused_default"] = spec["refused_default"]
+        if spec.get("model_note"):
+            origin["model_note"] = spec["model_note"]
+        write_origin(out, **origin)
+        metrics = evaluate(out)
+        ours = metrics[METRIC_OF[spec["task"]][0]]
+        if round(ours, 4) != spec["score"]:
+            sys.exit("{}: evaluate.py {} != docs/dev_results.md (v3) {}".format(spec["zip"], ours, spec["score"]))
+        checked += 1
+    return checked
+
+
+def _same_in_v3(v2, v3, rel):
+    """True when every file under rel (a file or folder) is the same in both packages, line endings ignored."""
+    a, b = v2 / rel, v3 / rel
+    files = sorted(x.relative_to(a) for x in a.rglob("*") if x.is_file()) if a.is_dir() else [Path("")]
+    for f in files:
+        x, y = (a / f, b / f) if str(f) else (a, b)
+        if not y.exists() or x.read_bytes().replace(b"\r\n", b"\n") != y.read_bytes().replace(b"\r\n", b"\n"):
+            return False
+    return True
+
+
+def annotate_v2_origins(v2, v3, dry_run):
+    """Append package_version / package_path / in_v3 to the origin.json files written from v2 (values already there
+    stay as they are); the 7 v2 dev runs also get the v3 row of docs/dev_results.md and its four-decimal score."""
+    done = 0
+    for path in sorted(RESULTS.rglob("origin.json")):
+        origin = json.loads(path.read_text(encoding="utf-8"))
+        if origin.get("source_package") != PACKAGE:
+            continue
+        rel = origin.get("original_path") or origin.get("original_submission")
+        if not rel or not _same_in_v3(v2, v3, rel):
+            sys.exit("{}: {} differs between v2 and v3".format(path, rel))
+        add = {"package_version": "v2", "package_path": PACKAGE_V2_PATH,
+               "in_v3": "the same files are in package v3 (line endings ignored): " + rel}
+        if origin.get("original_submission"):
+            zip_name = Path(origin["original_submission"]).name
+            add["time_source_v3"] = "docs/dev_results.md (v3): " + dev_results_v3_row(zip_name)
+            add["reported_score"] = DEV_SCORES[zip_name]
+        print("{} + {}".format(path.parent.relative_to(ROOT), ", ".join(add)))
+        if not dry_run:
+            path.write_text(json.dumps({**origin, **add}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        done += 1
+    return done
+
+
 CARDS = [("cards_v1", "12-01 21:29", "12-01 22:00", 568), ("path_v1", "12-02 00:50", "12-02 01:08", 568),
          ("fin_v1", "12-02 04:21", "12-02 04:29", 80)]
 
@@ -272,7 +440,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--only", choices=["dev-v3", "annotate-v2"],
+                        help="dev-v3: import only the 21 dev runs package v3 added; annotate-v2: append the package "
+                             "version to the origin.json files written from v2")
+    parser.add_argument("--v2", type=Path, default=Path(PACKAGE_V2_PATH), help="package v2, for --only annotate-v2")
     args = parser.parse_args()
+    if args.only == "annotate-v2":
+        print("annotated {} origin.json files".format(annotate_v2_origins(args.v2, args.source, args.dry_run)))
+        return
+    if args.only == "dev-v3":
+        dev = import_dev_runs_v3(args.source, args.dry_run)
+        if not args.dry_run:
+            print("checked: {} v3 dev runs match docs/dev_results.md (v3)".format(dev))
+        return
     timeline = read_timeline(args.source)
     cv = import_cv_runs(args.source, timeline, args.dry_run)
     dev = import_dev_runs(args.source, args.dry_run)
