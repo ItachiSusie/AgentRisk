@@ -18,7 +18,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from . import llm
-from .data import ROOT, load_train, prompt_file
+from .data import load_train, prompt_file
 
 
 def enum(*values):

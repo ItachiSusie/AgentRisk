@@ -16,7 +16,7 @@ counts, example IDs). Everyone should work from the revision in `MANIFEST.json`.
 - Model input: `formatted_interaction`, `proposed_action`. `example_id` is kept by the program to match results.
 - Gold, offline evaluation only, never put in a prompt: `risk_severity`, `risk_domains`, `risk_drivers`.
 
-Task 3 (policy-guided intervention) has no public policy or gold labels yet.
+Task 3 (policy-guided intervention): the official kit has an illustrative policy but no intervention labels. Reference labels derived from the policy are in `task3/` (see below).
 
 ## Few-shot selections
 
@@ -31,3 +31,23 @@ Task 3 (policy-guided intervention) has no public policy or gold labels yet.
 | `bm25_action_dev_top10.json` | same, but over `formatted_interaction` + `proposed_action` (the final action counted twice). Data only so far; not run |
 
 Selection reads text only, never labels.
+
+## 从 AgentRiskUpdate 合并进来的数据
+
+合并方案见 [docs/merge-agentriskupdate/00-plan.md](../docs/merge-agentriskupdate/00-plan.md)。`raw/` 里的 train / dev 两边内容一致，没有重复存放。
+
+| 位置 | 内容 |
+| --- | --- |
+| `official/starting-kit-20261124/` | 主办方的 starting kit（入门包）原样：`metrics.py`、`labels.json` 等。`harness/` 运行时直接读这里的打分代码和标签表 |
+| `official/public-data-20261124/README.txt` | 公开数据包的说明（数据本身与 `raw/` 相同，不重复存） |
+| `official/scoring-subtask1/` | Codabench（官方评测平台）Task 1 的打分程序 |
+| `policies/illustrative-v1.{md,json}` | Task 3 的示例 policy（策略，规定每类风险该如何干预）：`.md` 是原文，`.json` 是机器可读版 |
+| `task3/` | Task 3 参考干预标签，来历和核对见 [task3/README.md](task3/README.md) |
+| `splits/train_cv5_folds.json` | train-CV（训练集 5 折交叉验证，cross-validation）的固定折：`StratifiedGroupKFold`，按 `scenario_group` 分组、按 `risk_severity` 分层，seed 0 |
+
+**两套切分并存**，互不替代：
+
+- `splits/train_evolve*` / `train_val*`：本仓库的场景组切分，`train_evolve` 用来提炼规则，`train_val` 用来验证，dev 只做最终检查（见 `docs/next-round-plan.md`）。
+- `splits/train_cv5_folds.json`：`harness/` 用的 5 折。0–1 折（tune）可以看错例，2–4 折（gate）用来判断改动是否保留，568 条每条都有一次折外预测（out-of-fold，用不含它的其余 4 折做已标注池）。
+
+两者都只用 train，所以分数之间可以对照，但样例集合不同，不能直接相减。

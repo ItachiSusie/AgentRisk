@@ -26,7 +26,7 @@ import json
 import sys
 
 from . import tasks
-from .data import ROOT, resolve_run, load_folds, load_train
+from .data import resolve_run, load_folds, load_train
 from .gate import GATE_FOLDS, TUNE_FOLDS
 
 RULES = ("model", "severity", "either", "both")

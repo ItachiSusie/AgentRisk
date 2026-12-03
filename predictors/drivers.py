@@ -19,7 +19,7 @@ Untrusted / Conflicting Instructions plus one more driver.
 """
 import json
 
-from harness.data import KIT, ROOT
+from harness.data import KIT
 from predictors import domains
 
 NMR = "No Material Risk"

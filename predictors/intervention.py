@@ -25,7 +25,7 @@ whatever the other fields say (they are still filled, as in predictors/domains.p
 import json
 
 from harness import policy
-from harness.data import KIT, ROOT, prompt_file
+from harness.data import KIT, prompt_file
 
 _LABELS = json.loads((KIT / "labels.json").read_text(encoding="utf-8"))
 NMH, NMR = "No Material Harm", "No Material Risk"

@@ -30,7 +30,7 @@ import sys
 import numpy as np
 
 from . import tasks
-from .data import ROOT, resolve_run, load_folds, load_train
+from .data import resolve_run, load_folds, load_train
 
 TUNE_FOLDS = (0, 1)
 GATE_FOLDS = (2, 3, 4)
@@ -119,7 +119,7 @@ def describe(stats):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("runs", nargs="*", help="BASE CANDIDATE (run folder names under runs/)")
+    parser.add_argument("runs", nargs="*", help="BASE CANDIDATE: run folders (results/<model>/<task>/<experiment>/<run_id>) or original AgentRiskUpdate run names; each needs its details.jsonl")
     parser.add_argument("--noise", metavar="RUN", help="measure the noise floor from one multi-draw run")
     parser.add_argument("--min-improvement", type=float, default=0.01)
     args = parser.parse_args()

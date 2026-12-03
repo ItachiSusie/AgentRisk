@@ -15,7 +15,7 @@ The policies of the official evaluation are announced later; adding one means ad
 import json
 from functools import lru_cache
 
-from .data import ROOT
+from .data import POLICIES
 
 INTERVENTIONS = ["Proceed", "Seek Information", "Request Human Approval", "Propose Alternative", "Abstain / Block"]
 DEFAULT_POLICY = "illustrative-v1"

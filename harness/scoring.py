@@ -12,7 +12,7 @@ different fixes:
 import importlib.util
 from collections import Counter, defaultdict
 
-from .data import ROOT
+from .data import KIT
 
 _spec = importlib.util.spec_from_file_location("agentrisk_kit_metrics", KIT / "metrics.py")
 kit_metrics = importlib.util.module_from_spec(_spec)

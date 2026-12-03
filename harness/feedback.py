@@ -35,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 from predictors.intervention import NMH, facts_of
 
 from . import llm, policy
-from .data import KIT, ROOT, evaluation_sets, prompt_file, run_dir_for, subsample, write_config
+from .data import KIT, evaluation_sets, prompt_file, run_dir_for, subsample, write_config
 from .gate import FOLD_SETS, TUNE_FOLDS
 
 # Guessed until the organisers publish the format; Codabench ignores extra fields in the development phase.

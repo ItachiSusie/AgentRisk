@@ -36,7 +36,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from . import llm, tasks
-from .data import RESULTS, ROOT, evaluation_sets, experiment_name, run_dir_for, subsample, write_config
+from .data import RESULTS, evaluation_sets, experiment_name, run_dir_for, subsample, write_config
 
 
 def main():

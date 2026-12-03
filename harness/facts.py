@@ -26,7 +26,7 @@ from collections import Counter
 from predictors.intervention import facts_of
 
 from . import policy, tasks
-from .data import ROOT, resolve_run, load_folds, load_train
+from .data import resolve_run, load_folds, load_train
 from .gate import FOLD_SETS, TUNE_FOLDS
 from .scoring import format_interventions_report, score_interventions
 

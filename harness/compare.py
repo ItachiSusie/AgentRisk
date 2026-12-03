@@ -16,7 +16,7 @@ import sys
 from collections import Counter, defaultdict
 
 from .cards import load_cards
-from .data import ROOT, resolve_run, load_folds, load_train
+from .data import resolve_run, load_folds, load_train
 
 HELD_OUT_FOLD = 4
 
