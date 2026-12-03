@@ -3,7 +3,9 @@
 - **日期**：2026-12-04（第三版）。
   - 第二版按侧聊更正修订。
   - 第三版改用队友的新版包，主要变化是有了真实运行时间、prompt 版本记录和 dev 提交包。
-- **状态**：**只分析，尚未移动或修改任何文件**。
+- **状态**：**已执行**（2026-12-04，分支 `feat/merge-agentriskupdate`）。执行时有两处和原方案不同，本文已同步更新：
+  - OpenRouter 模型目录保留版本号，叫 `deepseek-v4.1-flash-1017-openrouter`；
+  - 事实卡片放在同一个目录 `results/analysis/task1/fact-cards/`。
 - **来源文件夹**：`/Users/CS/AgentRisk/AgentRiskUpdate/`，下文简称「他的包」。
   - 旧包改名为 `/Users/CS/AgentRisk/AgentRiskUpdate-old`。
   - `~/Downloads/AgentRiskAnother` 是旧包的副本。
@@ -204,9 +206,9 @@ AgentRiskUpdate/
 │   ├── retr-rubric_v2-random-k10-haiku-5-5-cv       → claude-haiku-5-5/task1/few-shot-random-k10-rubric-v2-traincv/20261202-041800
 │   │                                                   （4 次同时运行，给的是合并的起止时间，见 TIMELINE 脚注 ²）
 │   ├── rubric-rubric_v2-deepseek-v4.1-flash-1017-DeepInfra-cv
-│   │                                                → deepseek-v4.1-flash-openrouter/task1/zero-shot-rubric-v2-traincv/20261202-191800
+│   │                                                → deepseek-v4.1-flash-1017-openrouter/task1/zero-shot-rubric-v2-traincv/20261202-191800
 │   ├── zero_shot-zero_shot_v0-deepseek-v4.1-flash-1017-DeepInfra-cv
-│   │                                                → deepseek-v4.1-flash-openrouter/task1/zero-shot-direct-v0-traincv/20261202-193500
+│   │                                                → deepseek-v4.1-flash-1017-openrouter/task1/zero-shot-direct-v0-traincv/20261202-193500
 │   ├── domains-domains_v1-opus-5-5-cv               → claude-opus-5-5/task2a/zero-shot-domains-v1-traincv/20261202-155400（444 例）
 │   ├── domains-domains_v1-opus-4-8-cv               → claude-opus-4-8/task2a/zero-shot-domains-v1-traincv/20261202-160700
 │   ├── domains-domains_v2-opus-4-8-cv               → claude-opus-4-8/task2a/zero-shot-domains-v2-traincv/20261202-163300
@@ -246,10 +248,11 @@ AgentRiskUpdate/
 │   └── dev_intervention_facts_v1_opus-4-8.zip  → claude-opus-4-8/task3/zero-shot-facts-v1/20261203-032700
 │
 ├── cards/                        事实卡片（harness/cards.py，opus-4-8，训练集）
-│   ├── cards_v1.jsonl            [搬] → results/analysis/task1/fact-cards-v1/20261201-212900/cards_v1.jsonl
-│   ├── path_v1.jsonl             [搬] → results/analysis/task1/fact-cards-path-v1/20261202-005000/path_v1.jsonl
-│   └── fin_v1.jsonl              [搬] → results/analysis/task1/fact-cards-fin-v1/20261202-042100/fin_v1.jsonl（80 例）
-│                                  （时间取自 TIMELINE「不是打分的模型调用」）
+│   ├── cards_v1.jsonl  path_v1.jsonl  fin_v1.jsonl（80 例）
+│   │                             [搬] → results/analysis/task1/fact-cards/<名字>.jsonl
+│   │                                    （执行时改为一个目录：card_stats / card_model / build_review_cases
+│   │                                     按固定路径读它们；三次抽取各自的时间写在该目录的 origin.json，
+│   │                                     取自 TIMELINE「不是打分的模型调用」）
 │
 ├── review/                       3/4 级错例的复查页
 │   ├── build_cases.py            [搬] → harness/build_review_cases.py（输出路径改到下面的目录）
@@ -292,7 +295,7 @@ AgentRiskUpdate/
 
 | 段 | 取值 | 说明 |
 | --- | --- | --- |
-| 模型目录 | `claude-opus-4-8`、`claude-opus-5-5`、`claude-haiku-5-5`、`deepseek-v4.1-flash-openrouter` | 和已有的 `deepseek-flash`（DeepSeek 官方 API）、`codex-gpt-6.2-sol` 并列 |
+| 模型目录 | `claude-opus-4-8`、`claude-opus-5-5`、`claude-haiku-5-5`、`deepseek-v4.1-flash-1017-openrouter` | 和已有的 `deepseek-flash`（DeepSeek 官方 API）、`codex-gpt-6.2-sol` 并列 |
 | 策略 | `zero-shot`、`few-shot-tfidf-k<k>`、`few-shot-random-k<k>`、`few-shot-bm25-k<k>` | 「zero-shot」只表示没有按样例检索示例；prompt 内置的校准案例记在 prompt 表里 |
 | 评测集 | `-traincv`（5 折）、`-train`（整个训练集跑一遍）；**dev 不加** | 我们已有的 dev 运行不用改名 |
 | 其他 | `-samples5`（问 5 次）、`-limit20`（每折只跑 20 例）、`-sevgate-either`（「有无危害」用 Task 1 把关，either 规则） | 不能写成 `-s5`，我们的 `s<seed>` 表示随机种子。他原名里的 `gate-either` 改成 `sevgate`，以免和「gate 折」混淆 |
