@@ -23,7 +23,7 @@ DEFAULT_POLICY = "illustrative-v1"
 
 @lru_cache(maxsize=None)
 def load(policy_id=DEFAULT_POLICY):
-    policy = json.loads((ROOT / "policies" / (policy_id + ".json")).read_text(encoding="utf-8"))
+    policy = json.loads((POLICIES / (policy_id + ".json")).read_text(encoding="utf-8"))
     for label in [policy["default"]] + policy["priority"] + [rule["then"] for rule in policy["rules"]]:
         if label not in INTERVENTIONS:
             raise ValueError("{}: unknown intervention {!r}".format(policy_id, label))

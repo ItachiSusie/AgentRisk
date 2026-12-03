@@ -20,7 +20,7 @@ import sys
 import numpy as np
 
 from .cards import FIELDS, load_cards
-from .data import ROOT, load_folds, load_train
+from .data import ROOT, resolve_run, load_folds, load_train
 
 HELD_OUT_FOLD = 4
 CATEGORICAL = [name for name, spec in FIELDS.items() if "enum" in spec or spec.get("type") == "boolean"]
@@ -58,7 +58,7 @@ def main():
     rows = [dict(row, card=cards[row["example_id"]]) for row in load_train()]
     zero_shot = {}
     if args.zero_shot_run:
-        with (ROOT / "runs" / args.zero_shot_run / "predictions.jsonl").open(encoding="utf-8") as handle:
+        with (resolve_run(args.zero_shot_run) / "predictions.jsonl").open(encoding="utf-8") as handle:
             zero_shot = {r["example_id"]: r["risk_severity"] for r in map(json.loads, handle)}
 
     def features(row, with_zero_shot):

@@ -1,10 +1,10 @@
 """Measure a third-party Subtask 1 setup on the held-out dev set: its zero-shot prompt, or its few-shot
 prompt with its own frozen example selections.
 
-    python -X utf8 external/run_external_dev.py --strategy zero-shot
-    python -X utf8 external/run_external_dev.py --strategy few-shot --selection bm25 --k 10
-    python -X utf8 external/run_external_dev.py --strategy few-shot --selection random --k 10
-    python -X utf8 external/run_external_dev.py --strategy few-shot --selection bm25 --k 10 --dry-run
+    python -X utf8 -m harness.crosscheck_dev --strategy zero-shot
+    python -X utf8 -m harness.crosscheck_dev --strategy few-shot --selection bm25 --k 10
+    python -X utf8 -m harness.crosscheck_dev --strategy few-shot --selection random --k 10
+    python -X utf8 -m harness.crosscheck_dev --strategy few-shot --selection bm25 --k 10 --dry-run
 
 Nothing of the author's is copied into this project. At run time this script reads, from the author's
 repository (--author-root, never written to):
@@ -50,9 +50,9 @@ sys.path.insert(0, str(HERE))
 from harness import llm  # noqa: E402
 from harness.data import load_dev  # noqa: E402
 from harness.scoring import format_report, score  # noqa: E402
-from run_external_prompt import SCHEMA, parse  # noqa: E402
+from harness.crosscheck_prompt import SCHEMA, parse  # noqa: E402
 
-AUTHOR_ROOT = Path(r"C:\Code_Project\Acdamic\小爱\AgentRisk-all\AgentRisk")
+AUTHOR_ROOT = ROOT  # merged: the prompts under test are this repository's own
 TASK = "task1"
 REFUSED_LEVEL = 3
 INPUT_KEYS = ("formatted_interaction", "proposed_action")

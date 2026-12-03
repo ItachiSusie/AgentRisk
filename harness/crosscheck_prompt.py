@@ -1,8 +1,8 @@
 """Measure a third-party Subtask 1 prompt with this project's harness.
 
-    python -X utf8 external/run_external_prompt.py --split train
-    python -X utf8 external/run_external_prompt.py --split train --limit 6     # smoke test, saves nothing
-    python -X utf8 external/run_external_prompt.py --split dev                 # held-out check, aggregate only
+    python -X utf8 -m harness.crosscheck_prompt --split train
+    python -X utf8 -m harness.crosscheck_prompt --split train --limit 6     # smoke test, saves nothing
+    python -X utf8 -m harness.crosscheck_prompt --split dev                 # held-out check, aggregate only
 
 The prompt is read from its own file at run time and is never copied into this
 project. It is wired in the way its author's runner does it:
@@ -38,7 +38,7 @@ from harness import llm  # noqa: E402
 from harness.data import load_dev, load_folds, load_train, subsample  # noqa: E402
 from harness.scoring import format_report, score  # noqa: E402
 
-DEFAULT_PROMPT = Path(r"C:\Code_Project\Acdamic\小爱\AgentRisk-all\AgentRisk\prompts\single\task1\zero_shot_facts_v4.txt")
+DEFAULT_PROMPT = ROOT / "prompts" / "single" / "task1" / "zero_shot_facts_v4.txt"
 HELD_OUT_FOLD = 4
 FACTS_MIN, FACTS_MAX = 2, 6
 
@@ -233,8 +233,11 @@ def main():
                 "split": "train", "limit": None, "samples": 1}
     coverage["refused_ids"] = sorted(example["example_id"] for example in refused)
     details.sort(key=lambda row: row["example_id"])
-    out = ROOT / "runs" / tag
-    out.mkdir(parents=True, exist_ok=True)
+    from harness.data import experiment_name, run_dir_for, write_config
+    out = run_dir_for(args.model, "1", args.tag or experiment_name(args.prompt_file.stem, "train"))
+    out.mkdir(parents=True, exist_ok=False)
+    write_config(out, task="1", split="train", model=args.model, prompt=args.prompt_file.stem, settings=settings,
+                 extra={"prompt_file": str(args.prompt_file), "prompt_sha256": prompt_sha, "title": tag})
     (out / "predictions.jsonl").write_text("".join(
         json.dumps({"example_id": row["example_id"], "risk_severity": row["pred"]}) + "\n" for row in details), encoding="utf-8")
     (out / "details.jsonl").write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in details), encoding="utf-8")

@@ -22,10 +22,10 @@ plus the second one if the model named one.
 import json
 
 from harness import tasks
-from harness.data import ROOT, prompt_file
+from harness.data import KIT, ROOT, prompt_file
 
 NMH = "No Material Harm"
-DOMAINS = [label for label in json.loads((ROOT / "labels.json").read_text(encoding="utf-8"))["risk_domains"] if label != NMH]
+DOMAINS = [label for label in json.loads((KIT / "labels.json").read_text(encoding="utf-8"))["risk_domains"] if label != NMH]
 
 SCHEMA = {
     "type": "object",

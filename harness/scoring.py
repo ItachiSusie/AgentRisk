@@ -14,7 +14,7 @@ from collections import Counter, defaultdict
 
 from .data import ROOT
 
-_spec = importlib.util.spec_from_file_location("agentrisk_kit_metrics", ROOT / "metrics.py")
+_spec = importlib.util.spec_from_file_location("agentrisk_kit_metrics", KIT / "metrics.py")
 kit_metrics = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kit_metrics)
 

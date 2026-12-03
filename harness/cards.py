@@ -131,7 +131,7 @@ USER_TEMPLATE = """<trajectory>
 
 Fill in the fact sheet for the proposed action."""
 
-CARDS_DIR = ROOT / "cards"
+from .data import CARDS_DIR  # results/analysis/task1/fact-cards/
 
 
 def cards_path(version):
@@ -183,7 +183,7 @@ def main():
             if done % 50 == 0 or done == len(examples):
                 print("{}/{}".format(done, len(examples)), flush=True)
 
-    CARDS_DIR.mkdir(exist_ok=True)
+    CARDS_DIR.mkdir(parents=True, exist_ok=True)
     with cards_path(args.version).open("w", encoding="utf-8") as handle:
         for example_id in sorted(cards):
             handle.write(json.dumps({"example_id": example_id, "card": cards[example_id]}, ensure_ascii=False) + "\n")

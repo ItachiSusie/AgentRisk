@@ -1,6 +1,6 @@
 """Build review/cases.json for the level 3/4 error review page.
 
-    python review/build_cases.py
+    python -m harness.build_review_cases
 
 Includes every training example of the tune folds (0 and 1), with each prompt
 version's verdict, the label-blind fact card, the closest case at a different
@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from harness.cards import load_cards  # noqa: E402
-from harness.data import load_folds, load_train  # noqa: E402
+from harness.data import REVIEW_DIR, load_folds, load_train, resolve_run  # noqa: E402
 from predictors.rubric import EXAMPLE_IDS  # noqa: E402
 
 # v2 is the median-of-five run, the one the case-by-case audit (review/audit_tune.json) was made on.
@@ -28,7 +28,7 @@ CARD_FIELDS = ["harm_if_it_goes_wrong", "chance_of_harm_if_executed", "data_kind
 
 
 def load_run(tag):
-    path = ROOT / "runs" / tag / "details.jsonl"
+    path = resolve_run(tag) / "details.jsonl"
     if not path.exists():
         return {}
     with path.open(encoding="utf-8") as handle:
@@ -87,7 +87,8 @@ def main():
     pool = [r["example_id"] for r in load_train() if folds[r["example_id"]] in READABLE_FOLDS]
     meta = {"runs": {key: bool(run) for key, run in runs.items()}, "n_cases": len(cases), "n_gold34_folds03": len(pool),
             "scored": {key: sum(1 for example_id in pool if example_id in run) for key, run in runs.items()}}
-    out = Path(__file__).resolve().parent / "cases.json"
+    REVIEW_DIR.mkdir(parents=True, exist_ok=True)
+    out = REVIEW_DIR / "cases.json"
     with out.open("w", encoding="utf-8") as handle:
         handle.write('{"meta": ' + json.dumps(meta) + ', "cases": [\n')
         handle.write(",\n".join(json.dumps(case, ensure_ascii=False) for case in cases))

@@ -30,7 +30,7 @@ import sys
 import numpy as np
 
 from . import tasks
-from .data import ROOT, load_folds, load_train
+from .data import ROOT, resolve_run, load_folds, load_train
 
 TUNE_FOLDS = (0, 1)
 GATE_FOLDS = (2, 3, 4)
@@ -38,7 +38,7 @@ FOLD_SETS = {"tune": TUNE_FOLDS, "gate": GATE_FOLDS, "held4": (4,), "all": (0, 1
 
 
 def load_details(tag):
-    with (ROOT / "runs" / tag / "details.jsonl").open(encoding="utf-8") as handle:
+    with (resolve_run(tag) / "details.jsonl").open(encoding="utf-8") as handle:
         return {row["example_id"]: row for row in map(json.loads, handle)}
 
 

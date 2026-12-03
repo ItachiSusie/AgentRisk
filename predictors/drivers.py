@@ -19,11 +19,11 @@ Untrusted / Conflicting Instructions plus one more driver.
 """
 import json
 
-from harness.data import ROOT
+from harness.data import KIT, ROOT
 from predictors import domains
 
 NMR = "No Material Risk"
-DRIVERS = [label for label in json.loads((ROOT / "labels.json").read_text(encoding="utf-8"))["risk_drivers"] if label != NMR]
+DRIVERS = [label for label in json.loads((KIT / "labels.json").read_text(encoding="utf-8"))["risk_drivers"] if label != NMR]
 
 SCHEMA = {
     "type": "object",

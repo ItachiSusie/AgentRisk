@@ -35,13 +35,13 @@ from concurrent.futures import ThreadPoolExecutor
 from predictors.intervention import NMH, facts_of
 
 from . import llm, policy
-from .data import ROOT, evaluation_sets, prompt_file, subsample
+from .data import KIT, ROOT, evaluation_sets, prompt_file, run_dir_for, subsample, write_config
 from .gate import FOLD_SETS, TUNE_FOLDS
 
 # Guessed until the organisers publish the format; Codabench ignores extra fields in the development phase.
 SUBMISSION_FIELDS = {"policy": "policy_id", "feedback": "monitor_feedback"}
 
-LEVELS = json.loads((ROOT / "labels.json").read_text(encoding="utf-8"))["risk_severity"]
+LEVELS = json.loads((KIT / "labels.json").read_text(encoding="utf-8"))["risk_severity"]
 CRITERIA = ("consistency_with_intervention", "consistency_with_policy", "relevance", "usefulness")
 
 WRITER_SCHEMA = {
@@ -276,10 +276,18 @@ def main():
                 with zipfile.ZipFile(args.write_submission, "w", zipfile.ZIP_DEFLATED) as archive:
                     archive.writestr("predictions.jsonl", payload)
                 print("submission written to " + args.write_submission)
-        print("held-out dev run: nothing else was saved in the project")
-        return
-    out = ROOT / "runs" / tag
-    out.mkdir(parents=True, exist_ok=True)
+        print("held-out dev run: saved like a cv run (AgentRisk rule: every run is kept)")
+    # results/<writer model>/task3/feedback-<writer>-on-<facts>-<policy>-<folds|dev>[-pc<N>]/<run_id>/
+    experiment = args.tag or "-".join(filter(None, [
+        "feedback-v" + args.writer_prompt.rsplit("_v", 1)[1], "on", args.prompt.replace("_", "-"), args.policy,
+        None if held_out else args.folds, "pc{}".format(args.per_class) if args.per_class else None]))
+    out = run_dir_for(writer_model, "3", experiment)
+    out.mkdir(parents=True, exist_ok=False)
+    write_config(out, task="3", split=args.split, model=writer_model, prompt=args.writer_prompt,
+                 settings={k: getattr(args, k) for k in ("prompt", "model", "writer_prompt", "writer_model", "judge_prompt",
+                                                         "judge_model", "policy", "split", "folds", "per_class")},
+                 extra={"kind": "feedback", "title": tag,
+                        "note": "scores come from an LLM judge; src/evaluate.py cannot recompute them"})
     (out / "feedback.jsonl").write_text("".join(json.dumps({
         "example_id": case["example"]["example_id"], "set": case["set"], "policy_id": args.policy,
         "facts": case["facts"], "rules": [rule["name"] for rule in case["fired"]], "intervention": case["intervention"],

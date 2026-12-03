@@ -9,15 +9,18 @@
 --split cv (default) scores all 568 training examples out-of-fold on 5 frozen,
     scenario-group-disjoint folds. All tuning happens here: prompts, rules,
     examples and calibration are chosen from these results. Everything is saved
-    under runs/<tag>/ (predictions, per-example reasoning, error list), and
-    model responses are cached so reruns are free.
+    under results/<model>/<task>/<experiment>/<run_id>/ (predictions, per-example
+    reasoning, report, config.json for src/evaluate.py), and model responses are
+    cached so reruns are free. Runs with --limit go under results/_smoke/ instead
+    (not committed).
 
 --split dev scores the 143 dev examples as a held-out check. Dev is never
-    tuning data, so a dev run only prints aggregate numbers: it writes nothing
-    to the project and lists no individual examples. Model calls are cached
-    outside the project folder (llm.DEV_CACHE), so that one refused or failed
-    example can be retried (--retry-refused) without asking for all 143 again.
-    The one exception is --write-submission, which saves the Codabench upload
+    tuning data, so the printed report has aggregate numbers only. Following the
+    AgentRisk repository rule that every run is kept, a dev run is saved like a
+    cv run (the original AgentRiskUpdate harness saved nothing for dev). Model
+    calls are cached outside the project folder (llm.DEV_CACHE), so that one
+    refused or failed example can be retried (--retry-refused) without asking
+    for all 143 again. --write-submission also saves the Codabench upload
     archive (predictions only) to the path you name.
 
 A model can refuse an example (its safety classifiers decline the request).
@@ -33,13 +36,13 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from . import llm, tasks
-from .data import ROOT, evaluation_sets, subsample
+from .data import RESULTS, ROOT, evaluation_sets, experiment_name, run_dir_for, subsample, write_config
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--predictor", default="zero_shot", help="module name under predictors/")
-    parser.add_argument("--prompt", default="zero_shot_v0", help="prompt name: the file prompts/<task>/<name>.md, given without folder or .md")
+    parser.add_argument("--prompt", default="direct_v0", help="prompt name: the file prompts/<task>/<name>.md, given without folder or .md")
     parser.add_argument("--model", default="claude-sonnet-5-5")
     parser.add_argument("--fallback-model", nargs="+", default=[], metavar="MODEL",
                         help="model(s) to ask, in order, when --model refuses an example")
@@ -214,13 +217,21 @@ def main():
             with zipfile.ZipFile(args.write_submission, "w", zipfile.ZIP_DEFLATED) as archive:
                 archive.writestr("predictions.jsonl", payload)
             print("submission written to " + args.write_submission)
-        print("held-out dev run: nothing else was saved in the project; model calls are cached outside it, in " + str(llm.DEV_CACHE))
-        return
+        print("held-out dev run: model calls are cached outside the project, in " + str(llm.DEV_CACHE))
 
     settings = {key: getattr(args, key) for key in ("predictor", "prompt", "model", "fallback_model", "effort", "split", "limit", "samples")}
     coverage["refused_ids"] = sorted(example["example_id"] for example in refused)
-    out = ROOT / "runs" / tag
-    out.mkdir(parents=True, exist_ok=True)
+    experiment = args.tag or experiment_name(args.prompt, args.split, args.samples, args.limit,
+                                             args.gate_rule if args.severity_gate else None, args.effort,
+                                             args.fallback_model, args.folds)
+    out = run_dir_for(args.model, task.name, experiment)
+    if args.limit:
+        out = RESULTS / "_smoke" / out.relative_to(RESULTS)
+    out.mkdir(parents=True, exist_ok=False)
+    write_config(out, task=task.name, split=args.split, model=args.model, prompt=args.prompt, settings=settings,
+                 excluded_ids=shown_in_prompt,
+                 extra={"severity_gate": args.severity_gate, "gate_rule": args.gate_rule if args.severity_gate else None,
+                        "title": tag})
     (out / "predictions.jsonl").write_text(payload, encoding="utf-8")
     (out / "details.jsonl").write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in details), encoding="utf-8")
     (out / "report.json").write_text(json.dumps(

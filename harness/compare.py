@@ -16,13 +16,13 @@ import sys
 from collections import Counter, defaultdict
 
 from .cards import load_cards
-from .data import ROOT, load_folds, load_train
+from .data import ROOT, resolve_run, load_folds, load_train
 
 HELD_OUT_FOLD = 4
 
 
 def load_run(tag):
-    with (ROOT / "runs" / tag / "predictions.jsonl").open(encoding="utf-8") as handle:
+    with (resolve_run(tag) / "predictions.jsonl").open(encoding="utf-8") as handle:
         return {row["example_id"]: row["risk_severity"] for row in map(json.loads, handle)}
 
 

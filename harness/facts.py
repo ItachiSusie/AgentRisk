@@ -26,7 +26,7 @@ from collections import Counter
 from predictors.intervention import facts_of
 
 from . import policy, tasks
-from .data import ROOT, load_folds, load_train
+from .data import ROOT, resolve_run, load_folds, load_train
 from .gate import FOLD_SETS, TUNE_FOLDS
 from .scoring import format_interventions_report, score_interventions
 
@@ -43,7 +43,7 @@ def main():
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
-    with (ROOT / "runs" / args.run / "details.jsonl").open(encoding="utf-8") as handle:
+    with (resolve_run(args.run) / "details.jsonl").open(encoding="utf-8") as handle:
         details = [row for row in map(json.loads, handle) if row["output"]]  # refused-default rows have no facts
     fold_of = load_folds()
     details = [row for row in details if fold_of[row["example_id"]] in FOLD_SETS[args.folds]]
