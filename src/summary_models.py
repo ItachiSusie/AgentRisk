@@ -318,3 +318,75 @@ COUNT = """## dev 使用次数
 - AgentRiskUpdate：{theirs} 次（按 `{src}` 数；「加 Task 1」是同一份输出重新打分，不另计）。其中 {imported} 次有提交包，已导入 `results/` 并复算，共 {folders} 个目录（2a 的「加 Task 1」版本各占一个 `-sevgate-either` 目录，不另计次数）。
 
 """
+
+
+# ---- main tables: one row per prompt version (and model), columns = zero-shot / retrieval × k -------------
+MATRIX_COLS = [("zero-shot", "Zero-shot")] + [("few-shot-random-s0-k{}".format(k), "Rand k{}".format(k)) for k in (3, 5, 10, 20)] \
+    + [("few-shot-bm25-k{}".format(k), "BM25 k{}".format(k)) for k in (3, 5, 10, 20)] + [("few-shot-tfidf-k10", "TF-IDF k10")]
+MODEL_NAMES = {"deepseek-flash": "DeepSeek flash", "claude-opus-4-8": "Opus 4.8", "claude-opus-5-5": "Opus 5.5",
+               "claude-haiku-5-5": "Haiku 5.5", "codex-gpt-6.2-sol": "Codex GPT-6.2",
+               "deepseek-v4.1-flash-1017-openrouter": "DeepSeek v4.1 flash"}
+LINEAGE_ORDER = ["answer", "reason", "facts", "definition"]
+MATRIX_RE = re.compile(r"^(zero-shot|few-shot-[a-z0-9-]+?-k\d+)-(.+?)(-samples\d+)?(-sevgate-either)?$")
+
+
+def _version_key(row):
+    model, version = row
+    name, _, num = version.split("（")[0].split(" + ")[0].rpartition("-v")
+    lin = LINEAGE_ORDER.index(name) if name in LINEAGE_ORDER else len(LINEAGE_ORDER)
+    digits = re.match(r"\d+", num)
+    return (model != MAIN_MODEL, model, lin, name, int(digits.group()) if digits else 0, version)
+
+
+def main_matrix(task, main_batch_end):
+    """Every dev run of a task as one table. answer-v1 / reason-v1 of deepseek-flash come from the main batch
+    (run_id < main_batch_end, the numbers the findings quote); every other cell is its latest run."""
+    field, _metric, lower_better = TASKS[task]
+    cells = {}
+    for r in sorted((r for r in scored_runs() if r["task"] == task and r["split"] == "dev"), key=lambda r: r["run_id"]):
+        hit = MATRIX_RE.match(r["experiment"])
+        if not hit:
+            continue
+        strategy, version, samples, gate = hit.groups()
+        if strategy == "few-shot-fixed-k10":
+            continue
+        if r["model"] == MAIN_MODEL and version in MAIN_LINEAGES and r["run_id"] >= main_batch_end:
+            continue
+        if samples:
+            version += "（{} 次取中位数）".format(samples[len("-samples"):])
+        if gate:
+            version += " + Task 1 判断"
+        prev = cells.get((r["model"], version, strategy))
+        if prev and not prev["metrics"].get("n_failed") and r["metrics"].get("n_failed"):
+            continue   # a rerun with failed samples does not replace a complete run
+        cells[(r["model"], version, strategy)] = r
+    rows = sorted({(m, v) for m, v, _ in cells}, key=_version_key)
+    best = {}
+    for col, _ in MATRIX_COLS:
+        values = [c["metrics"][field] for (m, v, s), c in cells.items() if s == col and not c["metrics"].get("n_failed")]
+        if values:
+            best[col] = min(values) if lower_better else max(values)
+    lines = ["| 版本 | 模型 | " + " | ".join(h for _, h in MATRIX_COLS) + " |",
+             "| --- | --- |" + " --- |" * len(MATRIX_COLS)]
+    for model, version in rows:
+        shown = []
+        for col, _ in MATRIX_COLS:
+            c = cells.get((model, version, col))
+            if not c:
+                shown.append("—")
+                continue
+            x = c["metrics"][field]
+            text = "{:.3f}{}".format(x, "†" if c["metrics"].get("n_failed") else "")
+            shown.append("**{}**".format(text) if x == best.get(col) and not c["metrics"].get("n_failed") else text)
+        lines.append("| {} | {} | {} |".format(version, MODEL_NAMES.get(model, model), " | ".join(shown)))
+    return "\n".join(lines)
+
+
+MATRIX_NOTE = """- 每行是一个 prompt 版本（和模型），每列是 zero-shot 或「检索方式 + 示例数 k」。**粗体是这一列里最好的值**（Task 1 取最低，2a/2b 取最高）。
+- 版本名：`answer` 只输出标签（无推理），`reason` 先写依据再给标签（有推理），`facts` 先列事实再判断，`definition` 换成官方定义；`v2` 加了 trace2skill 蒸馏规则，`v4` 及以后用官方定义。
+  `domains` / `drivers` / `rubric` 是从 AgentRiskUpdate 合并的 prompt，改动见 `docs/merge-agentriskupdate/prompt-history.md`。
+- 「+ Task 1 判断」指「有没有实质危害」这一步同时参考 Task 1 的预测（任一认为有风险就算有风险）。
+- Rand = 随机抽样（seed 0），BM25 / TF-IDF = 按文本相似度检索训练集样例。
+- `†` = 该次运行有样本没拿到合法预测，分数只算答出的部分，不参评粗体。「—」= 没跑过。
+- DeepSeek flash 的 answer-v1 / reason-v1 取 2026-11-04 那一批（下面「主要结论」引的就是这批）；其余格取该配置最新一次完整运行。每格的 run_id 见后面「所有模型的 dev 结果」一节和各实验目录。
+"""

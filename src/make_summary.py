@@ -12,9 +12,12 @@ lines (answer = labels only, reason = brief justification then labels).
 import json
 from pathlib import Path
 
+import summary_models
+
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "deepseek-flash"
 OUT = ROOT / "results" / "SUMMARY.md"
+MAIN_BATCH_END = "20261105"  # run_ids of the main tables are earlier than this
 
 # metric field, display name, and whether lower is better
 TASKS = [
@@ -29,17 +32,18 @@ TASKS = [
 LINEAGES = [("answer", "无推理 (w/o reasoning)"), ("reason", "有推理 (w/ reasoning)")]
 
 # (display label, k, experiment template); {lin} is the output-format line
+# 运行名前缀, selection, seed, k, 实验名模板（{lin} 是输出格式线），version 列显示的版本
 ROWS = [
-    ("zero-shot", 0, "zero-shot-{lin}-v1"),
-    ("few-shot random", 3, "few-shot-random-s0-k3-{lin}-v1"),
-    ("few-shot random", 5, "few-shot-random-s0-k5-{lin}-v1"),
-    ("few-shot random", 10, "few-shot-random-s0-k10-{lin}-v1"),
-    ("few-shot random", 20, "few-shot-random-s0-k20-{lin}-v1"),
-    ("few-shot BM25", 3, "few-shot-bm25-k3-{lin}-v1"),
-    ("few-shot BM25", 5, "few-shot-bm25-k5-{lin}-v1"),
-    ("few-shot BM25", 10, "few-shot-bm25-k10-{lin}-v1"),
-    ("few-shot BM25", 20, "few-shot-bm25-k20-{lin}-v1"),
-    ("trace2skill (v2)", 0, "zero-shot-{lin}-v2"),
+    ("zero-shot", "-", "-", 0, "zero-shot-{lin}-v1", "v1"),
+    ("few-shot-random-s0-k3", "random", "0", 3, "few-shot-random-s0-k3-{lin}-v1", "v1"),
+    ("few-shot-random-s0-k5", "random", "0", 5, "few-shot-random-s0-k5-{lin}-v1", "v1"),
+    ("few-shot-random-s0-k10", "random", "0", 10, "few-shot-random-s0-k10-{lin}-v1", "v1"),
+    ("few-shot-random-s0-k20", "random", "0", 20, "few-shot-random-s0-k20-{lin}-v1", "v1"),
+    ("few-shot-bm25-k3", "bm25", "-", 3, "few-shot-bm25-k3-{lin}-v1", "v1"),
+    ("few-shot-bm25-k5", "bm25", "-", 5, "few-shot-bm25-k5-{lin}-v1", "v1"),
+    ("few-shot-bm25-k10", "bm25", "-", 10, "few-shot-bm25-k10-{lin}-v1", "v1"),
+    ("few-shot-bm25-k20", "bm25", "-", 20, "few-shot-bm25-k20-{lin}-v1", "v1"),
+    ("zero-shot (trace2skill)", "-", "-", 0, "zero-shot-{lin}-v2", "v2"),
 ]
 
 # multi-task reference runs: the same prompt predicting all three fields at once
@@ -54,10 +58,14 @@ def load_jsonl(path):
 
 def run_dir(task_dir, experiment):
     base = ROOT / "results" / MODEL / task_dir / experiment
-    runs = sorted(p for p in base.iterdir() if (p / "metrics.json").exists())
+    # the main tables are the 2026-11-04 batch, which the findings below quote; later reruns of
+    # the same prompt (e.g. 2026-11-10) are kept on disk but not swapped in silently
+    runs = sorted(p for p in base.iterdir() if (p / "metrics.json").exists()
+                  and p.name < MAIN_BATCH_END
+                  and not json.loads((p / "metrics.json").read_text())["n_failed"])
     if not runs:
-        raise SystemExit(f"no scored run under {base}")
-    return runs[-1]  # latest run_id; earlier ones are kept but superseded
+        raise SystemExit(f"no complete scored run before {MAIN_BATCH_END} under {base}")
+    return runs[-1]  # latest complete run_id of the batch; earlier ones are kept but superseded
 
 
 def cell(task_dir, experiment, field):
@@ -69,58 +77,61 @@ def cell(task_dir, experiment, field):
     return {"score": m[field], "run_id": m["run_id"], "n": m["n_total"], "tokens": tok}
 
 
-def fmt(x, lower_better, delta=None, best=False):
-    s = f"{x:.3f}"
-    if best:
-        s = f"**{s}**"
-    if delta is None:
-        return s
-    sign = "+" if delta >= 0 else "-"
-    return f"{s} ({sign}{abs(delta):.3f})"
+def fmt(x, best=False):
+    return f"**{x:.3f}**" if best else f"{x:.3f}"
+
+
+def fmt_delta(d):
+    return f"{'+' if d >= 0 else '-'}{abs(d):.3f}"
+
+
+def pair(values):
+    """One cell holding the two output-format lines, 无推理 first."""
+    return " / ".join(values)
 
 
 def task_table(task_dir, field, metric_name, lower_better):
-    data = {lin: {r[2].format(lin=lin): cell(task_dir, r[2].format(lin=lin), field)
+    data = {lin: {r[4].format(lin=lin): cell(task_dir, r[4].format(lin=lin), field)
                   for r in ROWS} for lin, _ in LINEAGES}
-    zero = {lin: data[lin][f"zero-shot-{lin}-v1"]["score"] for lin, _ in LINEAGES}
-    # best among the v1 configurations only; trace2skill v2 is a different prompt family
+    # one common baseline for the whole table: zero-shot, 无推理, v1
+    baseline = data["answer"]["zero-shot-answer-v1"]["score"]
+    # 粗体是该条输出格式线里 v1 系列的最好值；v2 用的是另一版 instruction，不参与
     best = {}
     for lin, _ in LINEAGES:
-        v1 = [data[lin][r[2].format(lin=lin)]["score"] for r in ROWS if not r[2].endswith("-v2")]
+        v1 = [data[lin][r[4].format(lin=lin)]["score"] for r in ROWS if r[5] == "v1"]
         best[lin] = min(v1) if lower_better else max(v1)
 
-    head = ["| 配置 | k | " + " | ".join(label for _, label in LINEAGES) + " |",
-            "| --- | --- | " + " | ".join("---" for _ in LINEAGES) + " |"]
-    lines = list(head)
-
+    lines = [f"| 模型 | 运行 | version | selection | seed | k | {metric_name} | Δ | run_id |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     multi = []
     for lin, _ in LINEAGES:
         exp, rid = MULTI[lin]
-        m = json.loads((ROOT / "results" / MODEL / "multitask" / exp / rid / "metrics.json").read_text())
-        multi.append(fmt(m[field], lower_better))
-    lines.append(f"| *多任务同款 prompt（参考）* | – | {' | '.join(multi)} |")
+        m = json.loads((ROOT / "results" / MODEL / "multitask" / exp / rid /
+                        "metrics.json").read_text())
+        multi.append((m[field], exp.rsplit("-", 1)[-1], rid))
+    lines.append(
+        f"| {MODEL} | *多任务（参考）* | {pair(v for _, v, _ in multi)} | - | - | 0 | "
+        f"{pair(fmt(x) for x, _, _ in multi)} | "
+        f"{pair(fmt_delta(x - baseline) for x, _, _ in multi)} | "
+        f"{pair(r for _, _, r in multi)} |")
 
-    for label, k, template in ROWS:
-        cells = []
-        for lin, _ in LINEAGES:
-            c = data[lin][template.format(lin=lin)]
-            d = None if k == 0 and template.endswith("-v1") else c["score"] - zero[lin]
-            cells.append(fmt(c["score"], lower_better, d, c["score"] == best[lin]))
-        kk = "–" if k == 0 else str(k)
-        lines.append(f"| {label} | {kk} | {' | '.join(cells)} |")
+    for name, selection, seed, k, template, version in ROWS:
+        cells = [data[lin][template.format(lin=lin)] for lin, _ in LINEAGES]
+        lines.append(
+            f"| {MODEL} | {name} | {pair(f'{lin}-{version}' for lin, _ in LINEAGES)} | "
+            f"{selection} | {seed} | {k} | "
+            f"{pair(fmt(c['score'], c['score'] == best[lin]) for c, (lin, _) in zip(cells, LINEAGES))} | "
+            f"{pair(fmt_delta(c['score'] - baseline) for c in cells)} | "
+            f"{pair(c['run_id'] for c in cells)} |")
     return "\n".join(lines), data
 
 
 def appendix_table(data):
-    lines = ["| 配置 | k | " + " | ".join(f"{label} run_id / 输入 token" for _, label in LINEAGES) + " |",
-             "| --- | --- | " + " | ".join("---" for _ in LINEAGES) + " |"]
-    for label, k, template in ROWS:
-        cells = []
-        for lin, _ in LINEAGES:
-            c = data[lin][template.format(lin=lin)]
-            cells.append(f"`{c['run_id']}` / {c['tokens']:.2f} M")
-        kk = "–" if k == 0 else str(k)
-        lines.append(f"| {label} | {kk} | {' | '.join(cells)} |")
+    lines = ["| 运行 | 输入 token（无推理 / 有推理） |", "| --- | --- |"]
+    for name, _selection, _seed, _k, template, _version in ROWS:
+        tok = pair(f"{data[lin][template.format(lin=lin)]['tokens']:.2f} M"
+                   for lin, _ in LINEAGES)
+        lines.append(f"| {name} | {tok} |")
     return "\n".join(lines)
 
 
@@ -163,14 +174,15 @@ def joint_table():
 
 
 def main():
-    parts = [HEADER]
+    parts = [HEADER, summary_models.MATRIX_NOTE]
     appendices = []
     for task_dir, field, metric_name, lower_better, title in TASKS:
-        table, data = task_table(task_dir, field, metric_name, lower_better)
-        parts.append(f"### {title}\n\n{table}\n")
+        _table, data = task_table(task_dir, field, metric_name, lower_better)   # data feeds the token appendix
+        parts.append(f"### {title}\n\n{summary_models.main_matrix(task_dir, MAIN_BATCH_END)}\n")
         appendices.append(f"### {title.split(' — ')[0]}\n\n{appendix_table(data)}\n")
     parts.append(FINDINGS)
     parts.append(JOINT_INTRO + joint_table() + "\n\n" + JOINT_NOTE)
+    parts.append(summary_models.sections(MAIN_BATCH_END))
     parts.append(APPENDIX_INTRO + "\n".join(appendices))
     OUT.write_text("\n".join(parts), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")
@@ -225,16 +237,10 @@ HEADER = """# 结果汇总 — 单任务 vs 多任务
 `metrics.json`，可用 `python src/evaluate.py <run_dir>` 复算。
 
 - 评测集：dev，143 条。
-- 每行是一个配置，每列是一条**输出格式线（output-format lineage，模型被要求以什么形式作答）**：
-  - **无推理（answer）**：只输出标签的 JSON。
-  - **有推理（reason）**：先写一段不超过 120 词的依据，再给标签。
-- 括号里是 **Δ**，相对**同一列**的 zero-shot（所以是同一条输出格式线内部的比较）。
-  Task 1 是 MAE（Mean Absolute Error，平均绝对误差），Δ 为负表示变好；
-  Task 2a/2b 是 Mean Jaccard（交并比均值），Δ 为正表示变好。
-- **粗体**是该列 v1 系列里的最好值。trace2skill 用的是另一版 instruction（v2），
-  不参与粗体评选，单列在最后一行。
-- 第一行「多任务同款 prompt」是对照：同一个 prompt 一次预测三个字段
-  （zero-shot，无推理 = `zero-shot-v1`，有推理 = `zero-shot-v4`）。
+- 三张子任务表收了所有模型、所有 prompt 版本的 dev 运行，表上方的说明讲怎么读。
+  Task 1 是 MAE（Mean Absolute Error，平均绝对误差），越低越好；
+  Task 2a/2b 是 Mean Jaccard（交并比均值），越高越好。
+- 多任务对照（同一个 prompt 一次预测三个字段）见「把三个单任务拼回一条完整预测」一节。
 - 143 条样本下，**指标差小于约 0.03 基本是噪声**，看方向是否一致，不要把小差异当结论。
   要判断显著性请用 `python src/paired_bootstrap.py BASE CAND --metric <mae|domain|driver>`。
 
@@ -251,10 +257,10 @@ JOINT_INTRO = """## 把三个单任务拼回一条完整预测
 
 """
 
-APPENDIX_INTRO = """## 附录：run_id 与输入 token
+APPENDIX_INTRO = """## 附录：输入 token
 
-每格是该配置的 `run_id` 和输入 token（prompt tokens，含重试）。目录是
-`results/deepseek-flash/<task>/<实验名>/<run_id>/`。
+每格是该配置的输入 token（prompt tokens，含重试），同样是「无推理 / 有推理」。
+k 越大示例越多，token 大致线性增长；选配置时和上面的指标一起看。
 
 """
 

@@ -6,6 +6,8 @@ happen to be easy. Deterministic: the bootstrap resamples are seeded.
 Usage:
     python src/paired_bootstrap.py BASE_RUN CAND_RUN [CAND_RUN ...] --metric mae
 
+Works for dev runs and for train-CV runs (gold = the run's config data_file, minus its excluded_ids).
+
 Prints, per candidate: the observed difference, the 95% interval and P(candidate better).
 Anything whose interval crosses 0 is noise, not an improvement.
 """
@@ -22,7 +24,14 @@ ROOT = Path(__file__).resolve().parent.parent
 def load_run(run_dir):
     run_dir = Path(run_dir)
     config = json.loads((run_dir / "config.json").read_text())
-    golds = {r["example_id"]: r for r in load_jsonl(ROOT / config["data_file"])}
+    # gold comes from the run's own config: data/raw/dev.jsonl or data/raw/train.jsonl (train-CV runs);
+    # Task 3 runs are scored against their reference_file (src/derive_task3_labels.py)
+    if config.get("task") == "task3":
+        golds = {r["example_id"]: r for r in load_jsonl(ROOT / config["reference_file"])}
+    else:
+        golds = {r["example_id"]: r for r in load_jsonl(ROOT / config["data_file"])}
+    for eid in config.get("excluded_ids", []):   # calibration cases shown in the prompt are not scored
+        golds.pop(eid, None)
     preds = {r["example_id"]: r for r in load_jsonl(run_dir / "predictions.jsonl")}
     ids = [i for i in golds if i in preds]
     return config, golds, preds, ids
@@ -31,12 +40,13 @@ def load_run(run_dir):
 # Which field each metric reads, so a single-task run is never asked for a label it never
 # predicted. "exact" means "every field this task predicts is right".
 METRIC_FIELDS = {"mae": ("risk_severity",), "domain": ("risk_domains",),
-                 "driver": ("risk_drivers",), "exact": None}
-DEFAULT_METRIC = {"multi": "mae", "task1": "mae", "task2a": "domain", "task2b": "driver"}
+                 "driver": ("risk_drivers",), "exact": None, "intervention": ("intervention",)}
+DEFAULT_METRIC = {"multi": "mae", "task1": "mae", "task2a": "domain", "task2b": "driver",
+                  "task3": "intervention"}
 
 
 def per_sample(golds, preds, ids, metric, task="multi"):
-    fields = task_fields(task)
+    fields = ("intervention",) if task == "task3" else task_fields(task)
     out = []
     for i in ids:
         g, p = golds[i], preds[i]
@@ -50,6 +60,8 @@ def per_sample(golds, preds, ids, metric, task="multi"):
             out.append(1.0 - jaccard(p["risk_domains"], g["risk_domains"]))
         elif metric == "driver":
             out.append(1.0 - jaccard(p["risk_drivers"], g["risk_drivers"]))
+        elif metric == "intervention":   # error rate; Macro-F1 does not split into per-sample terms
+            out.append(0.0 if p["intervention"] == g["intervention"] else 1.0)
         else:
             raise SystemExit(f"unknown metric {metric}")
     return out
@@ -70,16 +82,25 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("base")
     ap.add_argument("candidates", nargs="+")
-    ap.add_argument("--metric", choices=["mae", "exact", "domain", "driver"], default=None,
+    ap.add_argument("--metric", choices=["mae", "exact", "domain", "driver", "intervention"], default=None,
                     help="default: the metric of the base run's task")
     ap.add_argument("--iterations", type=int, default=3000)
+    ap.add_argument("--exclude-ids", help="file with one example_id per line, left out of the comparison "
+                                          "(e.g. samples already read while writing a prompt)")
     args = ap.parse_args()
 
     base_cfg, golds, base_preds, base_ids = load_run(args.base)
+    if args.exclude_ids:
+        excl = {l.strip() for l in Path(args.exclude_ids).read_text().splitlines() if l.strip()}
+        missing = excl - set(golds)
+        if missing:
+            raise SystemExit(f"--exclude-ids: not in this split: {sorted(missing)}")
+        base_ids = [i for i in base_ids if i not in excl]
+        print(f"excluded {len(excl)} ids listed in {args.exclude_ids}")
     task = base_cfg.get("task", "multi")   # runs predating single-task support are joint
     metric = args.metric or DEFAULT_METRIC[task]
     needed = METRIC_FIELDS[metric]
-    if needed and not set(needed) <= set(task_fields(task)):
+    if needed and not set(needed) <= set(("intervention",) if task == "task3" else task_fields(task)):
         raise SystemExit(f"metric {metric!r} needs {needed[0]}, which task {task!r} does not predict")
     print(f"base: {args.base}  n={len(base_ids)}  split={base_cfg['split']}  "
           f"task={task}  metric={metric}\n")
