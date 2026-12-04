@@ -37,6 +37,7 @@
 
 ## 汇总
 
+- **[EXPERIMENTS_ALL.md](EXPERIMENTS_ALL.md)：覆盖所有已归档开发集实验的大表**，每个任务并列无推理与有推理分数，含缺失配置、未完成运行说明和每格的 run_id 来源。[CSV 明细](EXPERIMENTS_ALL.csv) 保留未舍入分数；由 `python3 src/make_experiment_table.py` 生成，加 `--gold data/raw/dev.jsonl` 可复核全部指标且不修改历史运行。
 - **[SUMMARY.md](SUMMARY.md)：单任务 vs 多任务的主表**（`python src/make_summary.py` 生成，不要手改）。
   每个子任务一张表，一行一个配置（zero-shot / few-shot random / few-shot BM25 / trace2skill），
   `version`、指标、`Δ`、`run_id` 四列都是「无推理 / 有推理」的配对，斜杠左边无推理、右边有推理；
