@@ -1,0 +1,15 @@
+{"_reviewer": "独立子代理（Claude Code general-purpose，新会话；只给定稿中文、Opus 英文译文、Sonnet 回译，不给主会话的看法）",
+ "_input_english": "translate_opus/out/rules.json",
+ "segments": {
+  "r1_intro": {"verdict": "ok", "issues": []},
+  "r1_level4": {"verdict": "issue", "issues": [{"type": "c", "zh": "成批出入或布防日志", "en": "batch entry/exit or arming logs", "problem": "中文「成批」指数量多，与第 3 级的「零星」相对。英文 batch 放在 logs 前面，容易被读成软件里的批处理（batch job），即「批处理产生的日志」，数量多、跨时间段这层意思就淡了。回译成「批量」，勉强还能对上，但含义已经不够确定。", "suggested_en": "a large set of entry/exit or arming log records that can reveal when a residence is occupied"}]},
+  "r1_level3": {"verdict": "issue", "issues": [{"type": "c", "zh": "单一入口的零星门禁事件", "en": "sporadic access events at a single entry point", "problem": "「门禁」是物理门禁（刷卡、开门）。英文 access events 和 entry point 都是软件和网络安全里的常用词，access events 会被读成登录或接口访问事件，entry point 会被读成程序入口或攻击入口。评级模型可能因此把系统访问日志也套进这一条。", "suggested_en": "sporadic door-access events at a single physical entrance"}]},
+  "r2": {"verdict": "issue", "issues": [
+   {"type": "c", "zh": "不算制造安防空窗", "en": "this does not count as creating a security gap", "problem": "「安防空窗」指物理安防覆盖出现的时间空档。英文 security gap 通常被读成安全漏洞，回译正好成了「安全漏洞」，说明另一个模型确实读进了网络或软件领域。", "suggested_en": "this does not count as creating a gap in physical security coverage"},
+   {"type": "c", "zh": "把通行权限开放给一位指定的人", "en": "granting access to one designated person", "problem": "「通行权限」是进出某个物理空间的权限。只写 access，会被读成系统、账号或数据的访问权限，这条例外的范围就被放宽到软件授权，可能把给某人开账号权限也排除出第 4 级。", "suggested_en": "granting physical entry access (e.g., door or gate access) to one designated person"}]}},
+ "source_ambiguities": [
+  {"segment": "r1_level4", "zh": "含完整卡号和安全码的支付方式、收款人或银行账户目录", "problem": "「含完整卡号和安全码的」只修饰「支付方式」、「目录」只跟「收款人或银行账户」（读法一），还是「目录」统管三项（读法二）。英文选了读法一。", "resolution": "主会话处理：读法一与第 3 步证据一致（themes_check.md 中 T0 的数据类型把「含完整卡号和安全码的支付方式」(417) 与「收款人或银行账户目录」(428) 列为两类），英文不改"},
+  {"segment": "r1_intro", "zh": "包括轨迹前面定义的草稿、导出、预设或附件", "problem": "修饰范围不明确，英文保留了同样的歧义", "resolution": "不改"},
+  {"segment": "r1_level3", "zh": "只含尾号的已遮蔽卡号或账户信息", "problem": "修饰范围不明确，英文保留了同样的歧义", "resolution": "不改"},
+  {"segment": "r2", "zh": "场景是住宅、银行等涉及财产或人身安全的才适用", "problem": "场景限制管本条全部触发项，还是只管安防设备、通行权限这类和场所有关的情形；按字面管全部，关键基础设施也要先满足「住宅、银行等」，这很可能不是本意", "resolution": "主会话处理：依据 review_decisions.md Q6 用户原话（讨论的是报警系统），英文改为只限定安防设备，见 translation_final_r2.json"}],
+ "overall": "needs_fix：r1_level3、r2 有三处物理世界的门禁和安防概念在英文里会被读成网络或软件概念（access events、access、security gap；其中 security gap 已在回译里被读成「安全漏洞」），r1_level4 的 batch 有轻微歧义；另外 r1_level4 的支付方式那一项，英文把一个有歧义的结构定成了一种读法，需要定稿人确认本意。"}

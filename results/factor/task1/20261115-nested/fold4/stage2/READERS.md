@@ -33,3 +33,7 @@ schema：`fold4/factor_candidates_v1.json`（sha256 与 `stage2_inputs.json` 一
 
 ## 已知口径问题（只记录，未改 prompt）
 多个 Opus 子 agent 报告：动作不发送任何东西时，system.txt 要求接收方类因子标 not_applicable，而 recipient_trust 等因子的 guide 写「不发送时用最低档」。子 agent 之间取法不一，两读者间也可能不一；信度脚本的 model kappa 把 not_applicable 并入最低档，主判定受影响较小。
+
+## 2026-11-26 命名说明
+
+本折 DeepSeek 抽取开了 JSON 模式（`config.json` 的 `json_mode: true`），只是标签叫 `deepseek`、表叫 `table_deepseek`，不用重跑。B1 / B2 的表：fold0–3 用 `table_deepseek_jm`，fold4 用 `table_deepseek`。

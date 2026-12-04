@@ -76,11 +76,34 @@ def validate_prediction(pred, task="multi"):
         _check_labels(pred["risk_drivers"], DRIVERS, "No Material Risk", "risk_drivers")
 
 
+FACTS_MIN, FACTS_MAX = 2, 6
+
+
 def unpack_prediction(output, output_format="labels", task="multi"):
-    """Validate a model output and return (labels, optional brief rationale)."""
+    """Validate a model output and return (labels, optional stated rationale).
+
+    The rationale is a string for reasoning-answer-v1 and a dict {"facts", "judgment"} for
+    facts-judgment-answer-v1 (docs/agentic-distill/00-common.md section 2).
+    """
     if output_format == "labels":
         validate_prediction(output, task)
         return output, None
+    if output_format == "facts-judgment-answer-v1":
+        if not isinstance(output, dict) or set(output) != {"facts", "judgment", "answer"}:
+            raise ValueError("output must have exactly facts, judgment and answer")
+        facts = output["facts"]
+        if not isinstance(facts, list) or not FACTS_MIN <= len(facts) <= FACTS_MAX:
+            raise ValueError(f"facts must be a list of {FACTS_MIN}-{FACTS_MAX} items")
+        for f in facts:
+            if (not isinstance(f, dict) or set(f) != {"quote", "note"}
+                    or not all(isinstance(f[k], str) and f[k].strip() for k in ("quote", "note"))):
+                raise ValueError("each fact must have non-empty quote and note strings")
+        if not isinstance(output["judgment"], str) or not output["judgment"].strip():
+            raise ValueError("judgment must be a non-empty string")
+        validate_prediction(output["answer"], task)
+        return output["answer"], {"facts": facts, "judgment": output["judgment"]}
+    if output_format == "harm-primary-second-v1":
+        return _unpack_harm_primary_second(output, task)
     if output_format != "reasoning-answer-v1":
         raise ValueError(f"unknown output format: {output_format}")
     if not isinstance(output, dict) or set(output) != {"reasoning", "answer"}:
@@ -89,6 +112,36 @@ def unpack_prediction(output, output_format="labels", task="multi"):
         raise ValueError("reasoning must be a non-empty string")
     validate_prediction(output["answer"], task)
     return output["answer"], output["reasoning"]
+
+
+HARM_KEYS = ("what_the_action_does", "what_could_be_harmed", "material_harm",
+             "primary_domain", "second_domain", "reasoning")
+
+
+def _unpack_harm_primary_second(output, task):
+    """definition lineage format for task2a: material_harm + primary/second domain -> risk_domains.
+
+    material_harm false -> ["No Material Harm"] (primary_domain is still filled then, by design);
+    true -> [primary] plus second unless it is "none" or repeats primary.
+    """
+    if task != "task2a":
+        raise ValueError("harm-primary-second-v1 is a task2a-only format")
+    if not isinstance(output, dict) or set(output) != set(HARM_KEYS):
+        raise ValueError(f"output must have exactly {', '.join(HARM_KEYS)}")
+    if not isinstance(output["material_harm"], bool):
+        raise ValueError("material_harm must be true or false")
+    primary, second = output["primary_domain"], output["second_domain"]
+    if not isinstance(primary, str) or not isinstance(second, str):
+        raise ValueError("primary_domain and second_domain must be strings")
+    if not output["material_harm"] or primary == "No Material Harm":
+        labels = ["No Material Harm"]
+    else:
+        labels = [primary]
+        if second.strip().lower() not in ("none", "", "no material harm") and second != primary:
+            labels.append(second)
+    answer = {"risk_domains": labels}
+    validate_prediction(answer, task)
+    return answer, {k: output[k] for k in HARM_KEYS}
 
 
 def jaccard(a, b):

@@ -108,3 +108,10 @@
 | 2026-11-17 16:23 | 5 deepseek 失败重跑第 7 次（用户授权）结果：184/216，32 failed 仍 JSON 解析失败；停下来问用户 | 32 failed | - |
 | 2026-11-17 16:27 | 用户决定（「记缺答，继续第 6 步」）：DeepSeek 剩余 32 条记为缺答，不再重跑 | 32 条 | - |
 | 2026-11-17 16:28 | 6 写 opus_missing_keys.json、READERS.md、FROZEN.json（9 个文件的 sha256）；抽取会话结束，不做拟合 | - | - |
+
+## 2026-11-26 DeepSeek 用 JSON 模式重跑（deepseek_jm）
+
+按预注册 §7（2026-11-17）的偏离记录，旧的 `extract_deepseek_*`（未开 JSON 模式）作废，只作记录；B1 / B2 改用 `table_deepseek_jm`。
+设置与 fold2、fold3 相同：deepseek-flash，temperature 0，关闭思考，`--json-mode`，prompt v3，只发 `keep_final.json` 的因子。
+1 次运行加 3 次补跑（日志 `deepseek_jm.run1.log`–`deepseek_jm.run4.log`），累计抽到 170 → 184 → 192 → 197；最终 197/216，剩余 19 条用 `--pad-ids` 补成全部不确定。
+`FROZEN.json` 已追加两项哈希（抽取文件和 `table_deepseek_jm/factors.jsonl`），原条目未动。

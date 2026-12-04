@@ -53,8 +53,10 @@ MAX_ATTEMPTS = 3
 # which is why the naming is <lineage>-v<N> (docs/single-task/00-common.md section 3.2).
 OUTPUT_FORMATS = {"v4": "reasoning-answer-v1", "v4b": "reasoning-answer-v1",
                   "v5": "reasoning-answer-v1"}
-SINGLE_VERSION_RE = re.compile(r"^(answer|reason)-v\d+$")
-LINEAGE_FORMATS = {"answer": "labels", "reason": "reasoning-answer-v1"}
+SINGLE_VERSION_RE = re.compile(r"^(answer|reason|facts|definition)-v\d+$")
+LINEAGE_FORMATS = {"answer": "labels", "reason": "reasoning-answer-v1",
+                   "facts": "facts-judgment-answer-v1",  # docs/agentic-distill/00-common.md
+                   "definition": "harm-primary-second-v1"}  # task2a only (draft)
 PARAMS = dict(
     model="deepseek-flash",
     temperature=0,
@@ -87,6 +89,10 @@ def get_client():
     return _client
 
 
+def norm_ws(text):
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
 def file_version(version):
     """Command line and directory names use hyphens; prompt file names use underscores."""
     return version.replace("-", "_")
@@ -108,11 +114,20 @@ def output_format_for(task, version):
     return LINEAGE_FORMATS[version.split("-", 1)[0]]
 
 
+GIVEN_KEYS = ("given_risk_domains", "given_risk_drivers")
+
+
 def zero_shot_messages(row, system_prompt):
     payload = {
         "formatted_interaction": row["formatted_interaction"],
         "proposed_action": row["proposed_action"],
     }
+    # Upper-bound experiment only (src/make_oracle_splits.py, prompts *_v3): a gold label of
+    # the OTHER task is passed only when the prompt itself names that key, so ordinary prompts
+    # never see it and a task never receives its own answer.
+    for key in GIVEN_KEYS:
+        if key in row and key in system_prompt:
+            payload[key] = row[key]
     return [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -396,7 +411,11 @@ def main():
                         state["usage"]["prompt_tokens"] += response.usage.prompt_tokens
                         state["usage"]["completion_tokens"] += response.usage.completion_tokens
                 prediction, reasoning = unpack_prediction(parse(response), output_format, args.task)
-                if reasoning is not None:
+                if isinstance(reasoning, dict) and "facts" in reasoning:   # facts lineage: keep both parts, check quotes
+                    rec["facts"], rec["judgment"] = reasoning["facts"], reasoning["judgment"]
+                    hay = norm_ws(row["formatted_interaction"] + "\n" + row["proposed_action"])
+                    rec["facts_quote_ok"] = [norm_ws(f["quote"]) in hay for f in reasoning["facts"]]
+                elif reasoning is not None:
                     rec["reasoning"] = reasoning
                 rec["status"] = "ok"
             except RETRYABLE as e:

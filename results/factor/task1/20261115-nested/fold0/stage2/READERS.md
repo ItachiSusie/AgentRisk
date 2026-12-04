@@ -37,3 +37,10 @@
   - 之后按用户决定（「记缺答，继续第 6 步」）停止重跑。各次日志依次另存为 `deepseek.run1.log`–`deepseek.run7.log`，最后一次在 `deepseek.log`。
 - 缺答 key：AGENTRISK-016, 025, 073, 109, 112, 116, 119, 124, 136, 168, 169, 174, 202, 291, 326, 328, 336, 351, 380, 385, 389, 416, 434, 440, 463, 530, 556, 576, 595, 635, 639, 641。
 - `table_deepseek` 只有 184 行，缺答不从其他读者补。
+
+## 2026-11-26 DeepSeek 用 JSON 模式重跑（deepseek_jm）
+
+按预注册 §7（2026-11-17）的偏离记录，旧的 `extract_deepseek_*`（未开 JSON 模式）作废，只作记录；B1 / B2 改用 `table_deepseek_jm`。
+设置与 fold2、fold3 相同：deepseek-flash，temperature 0，关闭思考，`--json-mode`，prompt v3，只发 `keep_final.json` 的因子。
+1 次运行加 3 次补跑（日志 `deepseek_jm.run1.log`–`deepseek_jm.run4.log`），累计抽到 170 → 184 → 192 → 197；最终 197/216，剩余 19 条用 `--pad-ids` 补成全部不确定。
+`FROZEN.json` 已追加两项哈希（抽取文件和 `table_deepseek_jm/factors.jsonl`），原条目未动。
