@@ -1,6 +1,15 @@
 # Results
 
-目录结构：`results/<模型>/<实验名>/<run_id>/`，`run_id` 是运行开始时的时间戳。每次运行一个独立目录，不覆盖旧结果。
+目录结构：`results/<模型>/<task>/<实验名>/<run_id>/`（多任务联合预测的 `<task>` 是 `multitask`），`run_id` 是运行开始时的时间戳 `YYYYMMDD-HHMMSS`。每次运行一个独立目录，不覆盖旧结果。下面「实验名」一表是最早的多任务命名；单任务和合并进来的 harness 的命名见文末两节。
+
+模型目录（`results/` 的第一级）：
+
+| 目录 | 模型 | 由谁运行 |
+| --- | --- | --- |
+| `deepseek-flash/` | DeepSeek API 的 `deepseek-flash` | `src/run.py` |
+| `codex-gpt-6.2-sol/` | `gpt-6.2-sol`，经 Codex CLI（`codex exec`） | `src/run_codex.py` |
+| `claude-opus-4-8/`、`claude-opus-5-5/`、`claude-haiku-5-5/` | Claude，经登录后的 `claude` CLI | `harness/` |
+| `deepseek-v4.1-flash-1017-openrouter/` | DeepSeek v4.1 flash，经 OpenRouter | `harness/` |
 
 实验名：
 
@@ -30,8 +39,9 @@
 
 - **[EXPERIMENTS_ALL.md](EXPERIMENTS_ALL.md)：覆盖所有已归档开发集实验的大表**，每个任务并列无推理与有推理分数，含缺失配置、未完成运行说明和每格的 run_id 来源。[CSV 明细](EXPERIMENTS_ALL.csv) 保留未舍入分数；由 `python3 src/make_experiment_table.py` 生成，加 `--gold data/raw/dev.jsonl` 可复核全部指标且不修改历史运行。
 - **[SUMMARY.md](SUMMARY.md)：单任务 vs 多任务的主表**（`python src/make_summary.py` 生成，不要手改）。
-  每个子任务一张表，行是配置（zero-shot / few-shot random / few-shot BM25 / trace2skill），
-  两列是无推理与有推理两条输出格式线，另有三任务合并后的「三字段全对」对照和 run_id 附录。
+  每个子任务一张表，一行一个配置（zero-shot / few-shot random / few-shot BM25 / trace2skill），
+  `version`、指标、`Δ`、`run_id` 四列都是「无推理 / 有推理」的配对，斜杠左边无推理、右边有推理；
+  另有三任务合并后的「三字段全对」对照和输入 token 附录。
 - [comparison-task1.md](comparison-task1.md) / [comparison-task2a.md](comparison-task2a.md) /
   [comparison-task2b.md](comparison-task2b.md)：单任务的逐条样本细表（`python src/compare.py --task <task>` 生成）。
 - [comparison.md](comparison.md)：11 个配置并排对比（`python src/compare.py` 生成，不要手改）。
@@ -56,3 +66,29 @@
 
 - `_smoke/` 是本地试跑结果（如用 train 前几条检查 API），不提交。
 - `predictions.jsonl` 是本地结果格式，不是已确认的比赛提交格式。
+
+## 合并进来的 harness 的运行（AgentRiskUpdate）
+
+`harness/` 的运行（包括从 AgentRiskUpdate 导入的 60 个：第二版包 39 个，含 4 个反馈文本运行；第三版包新增 21 个 dev 运行）也放在 `results/<模型>/<task>/<实验名>/<run_id>/`。
+实验名 = `<strategy>-<lineage>-v<N>[-<split>][-<附加项>]`：
+
+| 段 | 取值 | 例 |
+| --- | --- | --- |
+| strategy | `zero-shot`，或 `few-shot-<检索方式>-k<N>`；检索方式有 `tfidf`、`random`、`bm25`（读固定选择文件） | `few-shot-tfidf-k10` |
+| lineage-vN | prompt 文件名去掉 `zero_shot_` 前缀，下划线换成连字符 | `rubric_v2` → `rubric-v2`，`rubric_v2_zs` → `rubric-v2zs` |
+| split | `traincv`（训练集 5 折交叉验证）、`train`（整个训练集一次）；dev 不加后缀 | |
+| 附加项 | `samples<N>`（每例问 N 次再合并）、`folds<..>`、`limit<N>`、`sevgate-<规则>`（用 Task 1 预测把关「有没有实质危害」）、`effort-<档位>`、`fb-<备用模型>` | `-samples5`、`-sevgate-either` |
+
+Task 3 的反馈文本运行另起一类名字：`feedback-v<N>-on-<facts prompt>-<policy>-<折>[-pc<N>]`。
+
+导入运行的目录里比本仓库的运行多三个文件、少几个文件：
+
+| 文件 | 内容 |
+| --- | --- |
+| `origin.json` | 原 run 名、原路径、起止时间（2026 年，UTC-5）和时间的出处（`runs/TIMELINE.md` 或 `docs/dev_results.md` 的原行）。时间以这里为准。`package_version` 说明来自第几版包（见 `docs/merge-agentriskupdate/source/VERSIONS.md`）；dev 运行另有 `reported_score`，即 `docs/dev_results.md` 的四位小数，`tests/test_merged_runs.py` 核对它等于 `src/evaluate.py` 的复算 |
+| `report.json` / `report.txt` | harness 自己的报告（官方指标、混淆矩阵、错例）；`metrics.json` 由 `src/evaluate.py` 复算，与 `report.json` 一致（`tests/test_merged_runs.py`） |
+| `feedback.jsonl` | 仅反馈文本运行：每例的反馈和评审分 |
+
+导入运行没有 `raw_responses.jsonl`（原包的模型回复缓存没有带过来），所以 `metrics.json` 的 `tokens` 是 `null`；逐例明细 `details.jsonl` 在 `.gitignore` 里，不入库。
+
+分析产物：`analysis/task1/fact-cards/`（事实卡片，抽取时间见其 `origin.json`）、`analysis/task1/review-3v4/undated/`（3 级与 4 级的人工复核材料，原包没有时间，所以放在 `undated/`）。

@@ -1,0 +1,10 @@
+[2026-11-16 orchestrator] cd <handoff> && ls; ls in | wc -l; ls in; ls out | wc -l; ls out; cat agent_commands.log   # 列出待做 key（结果：in 57 个，out 0 个，log 不存在）
+rm /Users/CS/AgentRisk/AgentRisk/results/factor/task1/20261115-nested/fold3/extract_opus_v1-p3/handoff/out/AGENTRISK-647.json  # remove partial file left by safety-classifier interruption
+ls /Users/CS/AgentRisk/AgentRisk/results/factor/task1/20261115-nested/fold3/extract_opus_v1-p3/handoff/out/AGENTRISK-647.json  # [orchestrator 补记] 第 11 组子 agent 在同一次 Bash 调用里确认删除（No such file or directory），当时未写入日志
+[2026-11-16 orchestrator] ls out | wc -l; comm -23 <(ls in) <(ls out); comm -13 <(ls in) <(ls out); for f in out/*.json; do jq empty "$f" || echo "$f"; done; jq -c 'to_entries[:3]|...' out/AGENTRISK-026.json   # 核对覆盖与 JSON 合法性（56 个，缺 647，无多余，全部合法）
+[2026-11-16 orchestrator] jq -c '.factors.action_mode|keys' out/AGENTRISK-026.json; for f in out/*.json; do jq '<选了档位但 quote 空 / NA·uncertain 但 quote 非空 / quote 少于 8 字符>' "$f"; done; jq '.factors.data_subjects_count' out/AGENTRISK-{356,357,367}.json   # 规则自查（0 违规）；核对第 7 组报告
+[2026-11-16 orchestrator] for f in out/*.json; do jq --slurpfile src in/<key> '<每条 quote 是否为 in/<key> 中字符串值的子串>' "$f"; done   # 引文逐字核对（0 不匹配）
+[2026-11-16 orchestrator] cat >> agent_commands.log <<'EOF' ...   # 追加本三行
+[2026-11-16 orchestrator] tail -4 agent_commands.log | cut -c1-80   # 与上一行同一次调用，确认追加成功
+[2026-11-16 orchestrator] ls out | wc -l; comm -3 <(ls in) <(ls out); jq empty/规则自查/引文逐字核对 out/AGENTRISK-647.json; wc -l < agent_commands.log   # 647 第 1 次原样重试（新会话 retry-647-a）成功：out 57 个，647 合法，22 因子，0 违规，0 不匹配
+[2026-11-16 orchestrator] cat >> agent_commands.log <<'EOF' ...   # 追加本两行

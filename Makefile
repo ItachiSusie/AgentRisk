@@ -6,7 +6,7 @@ WORKLIST := $(RUN)/worklist.jsonl
 ANALYSIS := results/analysis/multitask/$(notdir $(RUN))
 LIMIT    ?=
 
-.PHONY: audit repair merge-boundary regress help validate splits baseline triage worklist analyze cluster merge compare dev-final \
+.PHONY: cv-run cv-best audit repair merge-boundary regress help validate splits baseline triage worklist analyze cluster merge compare dev-final \
 	single-prompts single-dev single-compare summary
 
 help:
@@ -32,6 +32,10 @@ help:
 	@echo 'make repair  patch + regression loop over the audit (train_evolve only)'
 	@echo 'make merge-boundary INSTRUCTION=... OUT_DIR=...   merge kept repairs by boundary'
 	@echo 'make regress BASE=<run> NEW=<run>   per-class accuracy change between two runs'
+	@echo ''
+	@echo 'merged harness (harness/, predictors/; train-CV = 5 frozen folds over train):'
+	@echo 'make cv-run CV_PREDICTOR=rubric CV_PROMPT=rubric_v2 CV_MODEL=claude-opus-4-8 [LIMIT=20] [CV_ARGS=...]'
+	@echo 'make cv-best   rerun the best train-CV configuration of each task (calls the models: no cache was imported)'
 
 validate:
 	$(PY) -m compileall -q src
@@ -116,3 +120,21 @@ merge-boundary:
 
 regress:
 	$(PY) src/regress.py compare $(BASE) $(NEW)
+
+# ---- merged harness (docs/merge-agentriskupdate/; outputs under results/<model>/<task>/) --------
+# Claude models go through the logged-in `claude` CLI; "vendor/name" models through OpenRouter.
+CV_PREDICTOR ?= rubric
+CV_PROMPT    ?= rubric_v2
+CV_MODEL     ?= claude-opus-4-8
+CV_ARGS      ?=
+
+cv-run:
+	$(PY) -m harness.run --predictor $(CV_PREDICTOR) --prompt $(CV_PROMPT) --model $(CV_MODEL) \
+		$(if $(LIMIT),--limit $(LIMIT),) $(CV_ARGS)
+
+# best train-CV configuration per task (results/SUMMARY.md, train-CV section)
+cv-best:
+	$(PY) -m harness.run --predictor rubric --prompt rubric_v2 --model claude-opus-4-8 --samples 5
+	$(PY) -m harness.run --predictor domains --prompt domains_v4@tfidf-k10 --model claude-opus-4-8
+	$(PY) -m harness.run --predictor drivers --prompt drivers_v2@tfidf-k10 --model claude-opus-4-8
+	$(PY) -m harness.run --predictor intervention --prompt facts_v1@tfidf-k10 --model claude-opus-4-8

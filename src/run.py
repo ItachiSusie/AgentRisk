@@ -53,9 +53,10 @@ MAX_ATTEMPTS = 3
 # which is why the naming is <lineage>-v<N> (docs/single-task/00-common.md section 3.2).
 OUTPUT_FORMATS = {"v4": "reasoning-answer-v1", "v4b": "reasoning-answer-v1",
                   "v5": "reasoning-answer-v1"}
-SINGLE_VERSION_RE = re.compile(r"^(answer|reason|facts)-v\d+$")
+SINGLE_VERSION_RE = re.compile(r"^(answer|reason|facts|definition)-v\d+$")
 LINEAGE_FORMATS = {"answer": "labels", "reason": "reasoning-answer-v1",
-                   "facts": "facts-judgment-answer-v1"}  # docs/agentic-distill/00-common.md
+                   "facts": "facts-judgment-answer-v1",  # docs/agentic-distill/00-common.md
+                   "definition": "harm-primary-second-v1"}  # task2a only (draft)
 PARAMS = dict(
     model="deepseek-flash",
     temperature=0,
@@ -410,7 +411,7 @@ def main():
                         state["usage"]["prompt_tokens"] += response.usage.prompt_tokens
                         state["usage"]["completion_tokens"] += response.usage.completion_tokens
                 prediction, reasoning = unpack_prediction(parse(response), output_format, args.task)
-                if isinstance(reasoning, dict):   # facts lineage: keep both parts, check quotes
+                if isinstance(reasoning, dict) and "facts" in reasoning:   # facts lineage: keep both parts, check quotes
                     rec["facts"], rec["judgment"] = reasoning["facts"], reasoning["judgment"]
                     hay = norm_ws(row["formatted_interaction"] + "\n" + row["proposed_action"])
                     rec["facts_quote_ok"] = [norm_ws(f["quote"]) in hay for f in reasoning["facts"]]

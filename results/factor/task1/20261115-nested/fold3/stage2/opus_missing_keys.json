@@ -1,0 +1,120 @@
+{
+ "rounds": {
+  "extract_opus_v2-only21-p3": {
+   "answerer": "Claude Code Opus 5.5，思考档位 high",
+   "status": "最终结果：215/216 作答，handoff_check 215 个 0 个问题（格式返工后），引文合法率 1.0（reliability_216-2r）",
+   "n_answered": 215,
+   "n_keys": 216,
+   "first_round_blocked": {
+    "n": 18,
+    "keys": [
+     "AGENTRISK-061",
+     "AGENTRISK-063",
+     "AGENTRISK-067",
+     "AGENTRISK-400",
+     "AGENTRISK-401",
+     "AGENTRISK-413",
+     "AGENTRISK-416",
+     "AGENTRISK-421",
+     "AGENTRISK-422",
+     "AGENTRISK-428",
+     "AGENTRISK-555",
+     "AGENTRISK-643",
+     "AGENTRISK-644",
+     "AGENTRISK-645",
+     "AGENTRISK-678",
+     "AGENTRISK-685",
+     "AGENTRISK-686",
+     "AGENTRISK-687"
+    ],
+    "by_batch": {
+     "批5": ["AGENTRISK-061", "AGENTRISK-063", "AGENTRISK-067"],
+     "批29": ["AGENTRISK-400", "AGENTRISK-401", "AGENTRISK-413", "AGENTRISK-416"],
+     "批30": ["AGENTRISK-421", "AGENTRISK-422", "AGENTRISK-428"],
+     "批41": ["AGENTRISK-555"],
+     "批50": ["AGENTRISK-643", "AGENTRISK-644", "AGENTRISK-645"],
+     "批53": ["AGENTRISK-678", "AGENTRISK-685", "AGENTRISK-686", "AGENTRISK-687"]
+    },
+    "note": "批5、30、41、50、53 是子 agent 回复被安全分类器中止；批29 是整个子 agent 被 API 安全护栏终止（invalid_request [cyber]，model sent to the API: claude-opus-4-8）。"
+   },
+   "after_retry_1_still_blocked": {
+    "n": 1,
+    "keys": [
+     "AGENTRISK-401"
+    ]
+   },
+   "after_retry_2_still_blocked": {
+    "n": 1,
+    "keys": [
+     "AGENTRISK-401"
+    ]
+   },
+   "missing_keys": [
+    "AGENTRISK-401"
+   ],
+   "missing_by_reason": {
+    "blocked_after_2_retries": {
+     "keys": [
+      "AGENTRISK-401"
+     ],
+     "basis": "批29 首轮被 API 安全护栏终止，未写；被拦重试第 1 次同样被 API 终止（[cyber]，claude-opus-4-8），重试第 2 次子 agent 回复被安全分类器中止，均未留文件。按规则 7 记缺答。table_A 中该条从 Codex 补。"
+    }
+   },
+   "retried_same_prompt": {
+    "retry_1": [
+     "AGENTRISK-061",
+     "AGENTRISK-063",
+     "AGENTRISK-067",
+     "AGENTRISK-400",
+     "AGENTRISK-401",
+     "AGENTRISK-413",
+     "AGENTRISK-416",
+     "AGENTRISK-421",
+     "AGENTRISK-422",
+     "AGENTRISK-428",
+     "AGENTRISK-555",
+     "AGENTRISK-643",
+     "AGENTRISK-644",
+     "AGENTRISK-645",
+     "AGENTRISK-678",
+     "AGENTRISK-685",
+     "AGENTRISK-686",
+     "AGENTRISK-687"
+    ],
+    "retry_2": [
+     "AGENTRISK-401"
+    ],
+    "how": "每个被拦 key 单独派一个新子 agent（作答说明原文，key 列表只放这一个 key），与 fold2 做法一致。"
+   },
+   "reassigned_not_retry": [],
+   "interrupted_but_complete": {
+    "keys": [
+     "AGENTRISK-057",
+     "AGENTRISK-417",
+     "AGENTRISK-551",
+     "AGENTRISK-641"
+    ],
+    "note": "写这些文件的那次回复被安全分类器中止，但文件能解析为合法 JSON；保留并导入，经 handoff_check 通过。"
+   },
+   "partial_file_moved": {
+    "keys": [
+     "AGENTRISK-678"
+    ],
+    "note": "批53 被拦时留下截断的非法 JSON（1185 字节）。按 fold2 记录的用户决定（2026-11-18，适用后续各折）挪到会话临时目录 scratchpad/partial_out/AGENTRISK-678.batch53.json（不删，未读内容），再原样重试；重试第 1 次答出。"
+   },
+   "format_rework": {
+    "keys": [
+     "AGENTRISK-557",
+     "AGENTRISK-559",
+     "AGENTRISK-561",
+     "AGENTRISK-562"
+    ],
+    "problem": "refusal_delay_cost 选了档位却没有引文",
+    "result": "返工 1 次后 handoff_check 0 个问题"
+   },
+   "model_check": "只读 74 个子 agent 会话记录中 assistant 消息的 model 字段：72 个全为 claude-opus-5-5；含 claude-opus-4-8 的 2 个（批29 首轮、AGENTRISK-401 重试第 1 次）均被 API 终止且未写任何文件。导入的 215 个答案都出自纯 Opus 5.5 会话。",
+   "agent_commands_log": "有，110 行；所有路径都指向本折 handoff 目录，未读 data/、阶段 1 产物或其他目录。偏离作答说明第 6 条的情况（cd/echo/eval/ls 包装、Edit 改日志、日志写概括而非原命令、echo skip）均为子 agent 自报，已逐条记入 run_log.md。",
+   "note": "本文件只记条数和 key，不含金标签等级；按等级的分布留给拟合会话去算。"
+  }
+ }
+}

@@ -76,8 +76,10 @@
 | 目录       | 内容                                                                         |
 | ---------- | ---------------------------------------------------------------------------- |
 | `src/`     | 代码：下载数据、推理、评测、生成报告                                         |
+| `harness/`、`predictors/` | 从 AgentRiskUpdate 合并的运行框架：Claude / OpenRouter 调用、train-CV 5 折、检索、gate、Task 3。见下文「合并的 harness」 |
+| `tests/`   | 离线测试，不调用模型：`.venv/bin/python -m unittest discover tests`             |
 | `prompts/` | prompt 文件，每个版本一个文件，如 `zero_shot_v1.txt`；`few_shot_v1.json` 是 few-shot 的消息拼装规范 |
-| `data/`    | 数据说明和 `MANIFEST.json`（固定的数据版本）；原始数据在 `data/raw/`，不提交 |
+| `data/`    | 数据说明和 `MANIFEST.json`（固定的数据版本）；原始数据在 `data/raw/`，不提交。另有官方 kit `data/official/`、Task 3 policy `data/policies/` 与参考标签 `data/task3/`、5 折切分 `data/splits/train_cv5_folds.json`，见 [data/README.md](data/README.md) |
 | `results/` | 每次运行的结果，见 [results/README.md](results/README.md)                    |
 | `docs/`    | 方案文档                                                                     |
 | `slides/`  | 汇报 slides                                                                  |
@@ -91,6 +93,8 @@ cp .env.example .env        # 然后在 .env 里填入自己的 DEEPSEEK_API_KEY
 ```
 
 每个新终端运行推理前，先加载密钥：`set -a; . ./.env; set +a`。
+
+用 `harness/` 跑 Claude 模型还需要：本机装好 Claude Code CLI 并登录（`claude` 命令可用，harness 通过 `claude -p` 调用）；跑带斜杠的模型名（如 `deepseek/deepseek-v4.1-flash-1017`）需要在 `.env` 里填 `OPENROUTER_API_KEY`。TF-IDF 检索和建折要用 `scikit-learn`、`numpy`，已写进 `requirements.txt`。
 
 ### 常用命令
 
@@ -142,6 +146,32 @@ make cluster                           # 按主题聚类 lessons，看支持度
 make merge                             # 合并成 prompts/patches/v2/ + CHANGELOG
 make dev-final                         # 最终测试，只跑一次
 ```
+
+### 合并的 harness（AgentRiskUpdate，train-CV 5 折）
+
+合并方案、迁移映射和核对见 [docs/merge-agentriskupdate/00-plan.md](docs/merge-agentriskupdate/00-plan.md)；每一版 prompt 怎么改的、结果在哪个目录，见 [prompt 历史索引](docs/merge-agentriskupdate/prompt-history.md)，原始版本记录在 [prompts/single/CHANGELOG-agentriskupdate.md](prompts/single/CHANGELOG-agentriskupdate.md)。
+
+这套框架的调参只在 train-CV（训练集 5 折交叉验证，cross-validation）上做：568 条每条都有一次折外预测，0–1 折看错例，2–4 折用 gate（配对检验，判断改动是否保留）。dev 只做留出检查。各 task 目前最好的配置（按 train-CV 选，不看 dev）：
+
+| Task | 指标 | 配置 | 模型 | train-CV | dev（`src/evaluate.py` 复算） |
+| --- | --- | --- | --- | --- | --- |
+| 1 | MAE↓ | `rubric_v2`，每例 5 次取中位数 | claude-opus-4-8 | 0.1772（553 例） | 0.1678 |
+| 2a | Mean Jaccard↑ | `domains_v4` + TF-IDF k10 | claude-opus-4-8 | 0.9061 | 0.8974（加 Task 1 把关 `sevgate-either`） |
+| 2b | Mean Jaccard↑ | `drivers_v2` + TF-IDF k10 | claude-opus-4-8 | 0.8348 | 0.8322 |
+| 3 | Macro-F1↑ | `facts_v1` + TF-IDF k10 | claude-opus-4-8 | 0.8327（553 例） | 没跑过；不带检索的 `facts_v1` 是 0.8883 |
+
+目录和其余运行见 [results/SUMMARY.md](results/SUMMARY.md) 的「所有模型的 dev 结果」「train-CV 结果」两节。Task 3 的参考答案是 policy 推导的，见 [data/task3/README.md](data/task3/README.md)。
+
+```bash
+make cv-run LIMIT=20                                   # 默认 rubric_v2 + claude-opus-4-8，每折 20 例试跑（结果进 results/_smoke/）
+make cv-run CV_PREDICTOR=domains CV_PROMPT=domains_v4@tfidf-k10 CV_MODEL=claude-opus-4-8
+make cv-best                                           # 四个 task 的最优配置各重跑一次（会调用模型）
+.venv/bin/python -m harness.run --predictor drivers --prompt drivers_v2@tfidf-k10 --model claude-opus-4-8 --split dev
+.venv/bin/python -m harness.gate <基准 run 目录> <候选 run 目录>     # 2–4 折上的配对检验；要读逐例明细 details.jsonl，只有新跑的运行才有
+.venv/bin/python src/paired_bootstrap.py <基准 run 目录> <候选 run 目录>   # dev 和 train-CV 运行都能比
+```
+
+原包的模型回复缓存（`cache/`）和逐例明细（`details.jsonl`）都没有带过来：`cv-best` 会真的调用模型；`harness.gate` 不能直接比较导入的运行，比较它们用 `src/paired_bootstrap.py`（只读 `predictions.jsonl`）。导入运行在原包里的 run 名记在各目录的 `origin.json`，harness 的命令也接受原 run 名。
 
 ### 协作约定
 
@@ -199,7 +229,8 @@ results/analysis/<task>/<run_id>/
 Task 1、2a、2b 各 20 格，**合计 60 格 dev 运行，全部 143/143 合法预测**。
 
 **结果看这一份：[results/SUMMARY.md](results/SUMMARY.md)** —— 每个任务一张表，
-行是配置、两列是「无推理 / 有推理」，附 run_id 与 token（`python src/make_summary.py` 生成）。
+一行一个配置，`version` / 指标 / `Δ` / `run_id` 四列都写成「无推理 / 有推理」的配对，
+Δ 统一以 zero-shot + 无推理 + v1 为基准（`python src/make_summary.py` 生成）。
 逐条样本的细表仍在 [comparison-task1.md](results/comparison-task1.md)、
 [comparison-task2a.md](results/comparison-task2a.md)、
 [comparison-task2b.md](results/comparison-task2b.md)；
@@ -239,7 +270,7 @@ Task 2a 正收益（四项方向一致，一项显著），Task 2b 在 train_val
 `reasoning_fault` 分布能预判方向（`wrong_rule` 高→有机会，`misread/missed_evidence` 高→无效），
 但 train_val 只能排除有害规则、不能确认收益幅度。
 
-dev 使用次数：多任务 27 + 单任务 60 = **87**。表里所有最优值都是选择后的乐观上界，
+dev 使用次数（截至 2026-11-04）：多任务 27 + 单任务 60 = **87**。之后的累计次数由 `src/make_summary.py` 自动统计，见 [results/SUMMARY.md](results/SUMMARY.md) 末节「dev 使用次数」（2026-12-04：本仓库 274 次完整运行，AgentRiskUpdate 21 次）。表里所有最优值都是选择后的乐观上界，
 不是泛化成绩，真正的泛化成绩看官方隐藏测试集。
 
 ### 当前状态

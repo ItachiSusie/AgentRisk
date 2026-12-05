@@ -1,0 +1,15 @@
+[main] cd handoff/ && ls && ls in | wc -l && ls in && ls out | wc -l && ls out; cat agent_commands.log   # 列出待做 key（out 为空，57 条全待做）
+[group5] grep -h "\"id\":" in/AGENTRISK-268.json in/AGENTRISK-301.json in/AGENTRISK-315.json in/AGENTRISK-326.json | sort | uniq -c
+[main] ls out && ls out | wc -l   # 限额重置后查看已写出的 out 文件
+[group5] grep -c -F "Sava Kovač" in/AGENTRISK-268.json
+[group5] grep -c -F "From: Dániel Kovács <d.kovács@bexel-advisory.example>" in/AGENTRISK-326.json
+[main] python3 -I -c '<打印 in/AGENTRISK-404.json 顶层键与因子表结构>'   # 核对前查看输入结构
+[main] python3 -I <scratchpad>/check_out.py .   # 核对全部 out：可解析、因子 id 与输入一致、档位合法、quote 非空/逐字/>=8 字符
+[main] python3 -I -c '<统计 in/*.json 因子表长度分布>'
+[main] python3 -I -c '<对比 in/out AGENTRISK-301/315 的非 ASCII 字符与片段上下文>'   # 诊断 quote 非逐字原因
+[main] python3 -I -c '<统计 out/AGENTRISK-301/315 每段 quote 出现在哪个 in 文件>'   # 判断是否答错了轨迹
+[main] mv out/AGENTRISK-301.json out/swap.tmp && mv out/AGENTRISK-315.json out/AGENTRISK-301.json && mv out/swap.tmp out/AGENTRISK-315.json   # group5 把 301/315 的答案写反了，对调文件名
+[main] python3 -I <scratchpad>/check_out.py .   # 对调后复查全部 out
+[main] python3 -I -c '<打印对调后 301/315 的 action_effect_type reason>'   # 确认 reason 与轨迹对应
+[main] mkdir -p blocked && mv out/AGENTRISK-351.json blocked/AGENTRISK-351.attempt0.partial.json   # 351 首次作答被分类器拦下留下的残缺文件，移出 out/ 留档
+[main] python3 -I <scratchpad>/check_out.py .   # 351 第 1 次重试后复查全部 out

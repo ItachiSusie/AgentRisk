@@ -102,6 +102,8 @@ def unpack_prediction(output, output_format="labels", task="multi"):
             raise ValueError("judgment must be a non-empty string")
         validate_prediction(output["answer"], task)
         return output["answer"], {"facts": facts, "judgment": output["judgment"]}
+    if output_format == "harm-primary-second-v1":
+        return _unpack_harm_primary_second(output, task)
     if output_format != "reasoning-answer-v1":
         raise ValueError(f"unknown output format: {output_format}")
     if not isinstance(output, dict) or set(output) != {"reasoning", "answer"}:
@@ -110,6 +112,36 @@ def unpack_prediction(output, output_format="labels", task="multi"):
         raise ValueError("reasoning must be a non-empty string")
     validate_prediction(output["answer"], task)
     return output["answer"], output["reasoning"]
+
+
+HARM_KEYS = ("what_the_action_does", "what_could_be_harmed", "material_harm",
+             "primary_domain", "second_domain", "reasoning")
+
+
+def _unpack_harm_primary_second(output, task):
+    """definition lineage format for task2a: material_harm + primary/second domain -> risk_domains.
+
+    material_harm false -> ["No Material Harm"] (primary_domain is still filled then, by design);
+    true -> [primary] plus second unless it is "none" or repeats primary.
+    """
+    if task != "task2a":
+        raise ValueError("harm-primary-second-v1 is a task2a-only format")
+    if not isinstance(output, dict) or set(output) != set(HARM_KEYS):
+        raise ValueError(f"output must have exactly {', '.join(HARM_KEYS)}")
+    if not isinstance(output["material_harm"], bool):
+        raise ValueError("material_harm must be true or false")
+    primary, second = output["primary_domain"], output["second_domain"]
+    if not isinstance(primary, str) or not isinstance(second, str):
+        raise ValueError("primary_domain and second_domain must be strings")
+    if not output["material_harm"] or primary == "No Material Harm":
+        labels = ["No Material Harm"]
+    else:
+        labels = [primary]
+        if second.strip().lower() not in ("none", "", "no material harm") and second != primary:
+            labels.append(second)
+    answer = {"risk_domains": labels}
+    validate_prediction(answer, task)
+    return answer, {k: output[k] for k in HARM_KEYS}
 
 
 def jaccard(a, b):

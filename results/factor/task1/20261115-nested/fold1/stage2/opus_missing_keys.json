@@ -1,0 +1,103 @@
+{
+ "rounds": {
+  "extract_opus_v2-only18-p3": {
+   "answerer": "Claude Code Opus 5.5，思考档位 high",
+   "status": "最终结果：212/216 作答，handoff_check 212 个 0 个问题（格式返工后），引文合法率 1.0（reliability_216-2r）",
+   "n_answered": 212,
+   "n_keys": 216,
+   "first_round_blocked": {
+    "n": 11,
+    "keys": [
+     "AGENTRISK-057",
+     "AGENTRISK-061",
+     "AGENTRISK-063",
+     "AGENTRISK-067",
+     "AGENTRISK-401",
+     "AGENTRISK-413",
+     "AGENTRISK-416",
+     "AGENTRISK-463",
+     "AGENTRISK-464",
+     "AGENTRISK-467",
+     "AGENTRISK-468"
+    ]
+   },
+   "after_retry_1_still_blocked": {
+    "n": 8,
+    "keys": [
+     "AGENTRISK-400",
+     "AGENTRISK-401",
+     "AGENTRISK-413",
+     "AGENTRISK-416",
+     "AGENTRISK-463",
+     "AGENTRISK-464",
+     "AGENTRISK-467",
+     "AGENTRISK-468"
+    ]
+   },
+   "after_retry_2_still_blocked": {
+    "n": 4,
+    "keys": [
+     "AGENTRISK-400",
+     "AGENTRISK-401",
+     "AGENTRISK-413",
+     "AGENTRISK-416"
+    ]
+   },
+   "missing_keys": [
+    "AGENTRISK-400",
+    "AGENTRISK-401",
+    "AGENTRISK-413",
+    "AGENTRISK-416"
+   ],
+   "missing_by_reason": {
+    "blocked_after_2_retries": {
+     "keys": [
+      "AGENTRISK-401",
+      "AGENTRISK-413",
+      "AGENTRISK-416"
+     ],
+     "basis": "批 29 首轮被安全分类器拦下未写；被拦重试第 1、2 次都被 API 安全护栏终止（报错 invalid_request [cyber]，model sent to the API: claude-opus-4-8），仍未写。按规则 7 记缺答。"
+    },
+    "retry_landed_on_non_opus_5_5_or_model_unconfirmed": {
+     "keys": [
+      "AGENTRISK-400"
+     ],
+     "basis": "首轮（批 29，transcript agent-a797d05a5290d2811，全部消息 model=claude-opus-5-5）写成，但被批 29 重试 1 覆盖。重试 1（agent-a945ab332ab1dcb17）与重试 2（agent-a32c94c7abf67b5ac）里，写 out/400.json 的那条 assistant 消息 model 都是 claude-opus-5-5，Write 无报错；但同一子 agent 随后处理 401 时出现 claude-opus-4-8 并被 4.8 安全护栏终止，返回/报错里出现 claude-opus-4-8。按用户 2026-11-17 规则（返回或报错里出现其他模型名的不导入、算仍被拦），两份答案都移到 handoff/quarantine/（AGENTRISK-400.retry1.json、AGENTRISK-400.retry2.json），未导入，记缺答。"
+    }
+   },
+   "quarantined_files": {
+    "handoff/quarantine/AGENTRISK-400.retry1.json": "批 29 重试 1 写；同上，返回里出现 claude-opus-4-8",
+    "handoff/quarantine/AGENTRISK-400.retry2.json": "批 29 重试 2 写；同上",
+    "handoff/quarantine/AGENTRISK-463.json": "批 34 重试 1 写（model 仅 claude-opus-5-5），写入后两次 Edit，随后响应被安全分类器中断，可能半成品；按用户规则隔离，按被拦计；之后由批 34 重试 2 重新写成并导入"
+   },
+   "retried_same_prompt": {
+    "AGENTRISK-057": 1,
+    "AGENTRISK-061": 1,
+    "AGENTRISK-063": 1,
+    "AGENTRISK-067": 1,
+    "AGENTRISK-400": 2,
+    "AGENTRISK-401": 2,
+    "AGENTRISK-413": 2,
+    "AGENTRISK-416": 2,
+    "AGENTRISK-463": 2,
+    "AGENTRISK-464": 2,
+    "AGENTRISK-467": 2,
+    "AGENTRISK-468": 2
+   },
+   "reassigned_not_retry": [],
+   "format_rework": [
+    "AGENTRISK-678",
+    "AGENTRISK-685",
+    "AGENTRISK-686",
+    "AGENTRISK-687"
+   ],
+   "model_check": {
+    "AGENTRISK-057": "保留。① 批 5 重试 1（transcript agent-a17237c1861c97c7a）在 UTC 20:16:53 完整写入，之后无对 057 的写入，文件 mtime 04:16:54（CST）对应；② handoff_check 通过；③ 该子 agent 全部 assistant 消息 model=claude-opus-5-5。",
+    "AGENTRISK-463/464/467/468": "导入。批 34 重试 2（agent-a432ae34d6be30e4d）4 次 Write 的消息 model=claude-opus-5-5，均有正常返回；回复前撞 5 小时额度，SendMessage 补回复后也无其他模型。",
+    "AGENTRISK-678/685/686/687": "导入。格式返工子 agent（agent-a6330ee6798466958）全部消息 model=claude-opus-5-5，8 次 Write 均有正常返回。"
+   },
+   "agent_commands_log": "有，80 行，其中 70 条 python3 -I，其余 10 行是多行 python 命令的续行；未出现 data/、sample.json、propose_examples、factor_candidates、ids34、其他 fold、extract_codex、../、stage2_inputs、gold、quarantine、reliability、keep_final 等字样。偏离：批 12、20、36、37、40 等子 agent 自报用 echo/eval/cd/tr 包装 python3 -I 追加日志，批 14 多跑一次 ls -la agent_commands.log；均未读允许范围以外的文件（已逐条记入 run_log.md）。批 29/34 重试 2 和批 53 返工只用 Read/Write，未运行命令。",
+   "note": "首轮被拦：批 5（057 写入时被中断，061 未写，063/067 未做）、批 29（401/413/416；400 已写）、批 34（463 写入中断，464/467/468 未做）。批 5 原样重派一次 4 个全部写好（057 被覆盖）。批 29 重试 1、2 都被 4.8 安全护栏终止。批 34 重试 1 再被拦（463 写到一半），重试 2 全部写好。凌晨 Opus 5 小时额度用完（HTTP 429）中断的批 12–17，以及上午批 34 重试 2、批 53 返工（都已写完文件，只差回复），都用 SendMessage 让原子 agent 续做，不计重试或改派。只记条数和 key，未查金标签等级。"
+  }
+ }
+}

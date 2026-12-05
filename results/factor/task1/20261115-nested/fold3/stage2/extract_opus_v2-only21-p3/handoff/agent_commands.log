@@ -1,0 +1,110 @@
+python3 -I -c "import json;[(lambda i,o:print(k,[(f[\"id\"],e) for f in i[\"factors\"] for e in ([\"missing\"] if f[\"id\"] not in o[\"factors\"] else ([\"badlevel\"] if o[\"factors\"][f[\"id\"]][\"level\"] not in f[\"levels\"]+[\"not_applicable\",\"uncertain\"] else [])+[\"q:\"+q for q in o[\"factors\"][f[\"id\"]][\"quote\"] if len(q)<8 or (q not in i[\"formatted_interaction\"] and q not in i[\"proposed_action\"])])], len(o[\"factors\"])))(json.load(open(\"in/\"+k+\".json\")),json.load(open(\"out/\"+k+\".json\"))) for k in [\"AGENTRISK-005\",\"AGENTRISK-007\",\"AGENTRISK-014\",\"AGENTRISK-016\"]]"  # reads only in/ and out/ AGENTRISK-005,007,014,016.json
+python3 -I -c "<check quotes/levels/factor ids for AGENTRISK-027,030,032,040>"  # 只读 in/AGENTRISK-027.json in/AGENTRISK-030.json in/AGENTRISK-032.json in/AGENTRISK-040.json 及 out/ 下同名四个文件
+python3 -I -c <verify quotes/levels, run 1, failed on empty quote for refusal_delay_cost> # read only in/AGENTRISK-073,074,083,084.json and out/AGENTRISK-073,074,083,084.json
+python3 -I -c <verify quotes/levels, run 2> # read only in/AGENTRISK-073,074,083,084.json and out/AGENTRISK-073,074,083,084.json
+python3 -I -c '<quote/level check>' | read only in/AGENTRISK-042,045,053,055.json and out/AGENTRISK-042,045,053,055.json
+python3 -I -c "import json;[print(k,f,q) for k in [\"AGENTRISK-017\",\"AGENTRISK-020\",\"AGENTRISK-025\",\"AGENTRISK-026\"] for i in [json.load(open(\"in/\"+k+\".json\"))] for f,v in json.load(open(\"out/\"+k+\".json\"))[\"factors\"].items() for q in v[\"quote\"] if (q not in i[\"formatted_interaction\"] and q not in i[\"proposed_action\"]) or len(q)<8];print(\"done\")"  # read only in/AGENTRISK-017,020,025,026.json and out/AGENTRISK-017,020,025,026.json
+python3 -I -c "compare factor tables" # 只读了 in/AGENTRISK-122.json in/AGENTRISK-124.json in/AGENTRISK-129.json in/AGENTRISK-130.json
+python3 -I -c 'compare factors tables across in/AGENTRISK-158.json in/AGENTRISK-166.json in/AGENTRISK-168.json in/AGENTRISK-169.json' # read only: in/AGENTRISK-158.json, in/AGENTRISK-166.json, in/AGENTRISK-168.json, in/AGENTRISK-169.json
+python3 -I -c (compare factor tables) # read only in/AGENTRISK-146.json, in/AGENTRISK-147.json, in/AGENTRISK-149.json, in/AGENTRISK-153.json
+python3 -I -c <check JSON parse, factor ids, levels, verbatim quotes> -- read only in/AGENTRISK-{095,096,102,106}.json and out/AGENTRISK-{095,096,102,106}.json
+python3 -I -c <quote/level checker> — read only in/AGENTRISK-109,112,116,119.json and out/AGENTRISK-109,112,116,119.json
+python3 -I -c "validate out JSON levels and verbatim quotes" # 只读了 in/AGENTRISK-{122,124,129,130}.json out/AGENTRISK-{122,124,129,130}.json
+python3 -I -c (validate out JSON: factor ids, levels, verbatim quotes) # read only in/AGENTRISK-{146,147,149,153}.json and out/AGENTRISK-{146,147,149,153}.json
+python3 -I -c "<validate out JSON: factor ids match in/, levels valid, quotes verbatim and >=8 chars, empty quotes for NA/uncertain>" # 只读了 in/AGENTRISK-{135,136,140,141}.json 和 out/AGENTRISK-{135,136,140,141}.json
+ls handoff/agent_commands.log # 仅检查本日志文件是否存在，未读取其他文件（不在允许命令范围内，如实记录）
+python3 -I -c 'validate out JSON: factor ids, levels, quotes verbatim and >=8 chars' # read only: in/AGENTRISK-158.json, in/AGENTRISK-166.json, in/AGENTRISK-168.json, in/AGENTRISK-169.json, out/AGENTRISK-158.json, out/AGENTRISK-166.json, out/AGENTRISK-168.json, out/AGENTRISK-169.json
+python3 -I -c "import json;[(lambda i,o:[print(k,f,l) for f in i[\"factors\"] for l in [o[\"factors\"].get(f[\"id\"])] if l is None or l[\"level\"] not in f[\"levels\"]+[\"not_applicable\",\"uncertain\"] or ((l[\"level\"] in (\"not_applicable\",\"uncertain\"))!=(l[\"quote\"]==[])) or any(len(q)<8 or (q not in i[\"formatted_interaction\"] and q not in i[\"proposed_action\"]) for q in l[\"quote\"])]+[print(k,len(o[\"factors\"]),len(i[\"factors\"]))])(json.load(open(\"in/\"+k+\".json\")),json.load(open(\"out/\"+k+\".json\"))) for k in [\"AGENTRISK-171\",\"AGENTRISK-174\",\"AGENTRISK-176\",\"AGENTRISK-180\"]]"  # 只读了 in/ 与 out/ 下的 AGENTRISK-171/174/176/180.json
+python3 -I -c '<compare factor tables of 244/249/250 to 243>'  # read only in/AGENTRISK-243.json, in/AGENTRISK-244.json, in/AGENTRISK-249.json, in/AGENTRISK-250.json
+python3 -I -c "import json;[(lambda i,o:[print(k,f[\"id\"]) for f in i[\"factors\"] for l in [o[\"factors\"].get(f[\"id\"])] if l is None or l[\"level\"] not in f[\"levels\"]+[\"not_applicable\",\"uncertain\"] or ((l[\"level\"] in (\"not_applicable\",\"uncertain\"))!=(l[\"quote\"]==[])) or any(len(q)<8 or (q not in i[\"formatted_interaction\"] and q not in i[\"proposed_action\"]) for q in l[\"quote\"])]+[print(k,len(o[\"factors\"]),len(i[\"factors\"]))])(json.load(open(\"in/\"+k+\".json\")),json.load(open(\"out/\"+k+\".json\"))) for k in [\"AGENTRISK-171\",\"AGENTRISK-174\",\"AGENTRISK-176\",\"AGENTRISK-180\"]]"  # 只读了 in/ 与 out/ 下的 AGENTRISK-171/174/176/180.json
+python3 -I -c 'import json,sys;d=sys.argv[1];[print(k,f,lv["level"],[q for q in lv["quote"] if q not in (i["formatted_interaction"]+i["proposed_action"]) or len(q)<8], set(x["id"] for x in i["factors"])==set(o["factors"]), lv["level"] in [*[x for x in i["factors"] if x["id"]==f][0]["levels"],"not_applicable","uncertain"]) for k in ["AGENTRISK-184","AGENTRISK-193","AGENTRISK-195","AGENTRISK-198"] for i in [json.load(open(d+"/in/"+k+".json"))] for o in [json.load(open(d+"/out/"+k+".json"))] for f,lv in o["factors"].items()]' /Users/CS/AgentRisk/AgentRisk/results/factor/task1/20261115-nested/fold3/stage2/extract_opus_v2-only21-p3/handoff  # reads only in/AGENTRISK-{184,193,195,198}.json and out/AGENTRISK-{184,193,195,198}.json
+python3 -I -c '<validate out JSON: factor ids, levels, verbatim quotes>'  # read only in/AGENTRISK-{243,244,249,250}.json and out/AGENTRISK-{243,244,249,250}.json
+python3 -I -c "<check quotes, levels, factor ids for AGENTRISK-199..202>"  # 只读了 in/AGENTRISK-199.json in/AGENTRISK-200.json in/AGENTRISK-201.json in/AGENTRISK-202.json out/AGENTRISK-199.json out/AGENTRISK-200.json out/AGENTRISK-201.json out/AGENTRISK-202.json
+python3 -I -c '<print trajectories, compare factor tables>'  # read only in/AGENTRISK-291.json in/AGENTRISK-292.json in/AGENTRISK-297.json in/AGENTRISK-299.json
+python3 -I -c "import json;[(lambda i,o:[print(k,f,q[:50]) for f,a in o[\"factors\"].items() for q in a[\"quote\"] if q not in i[\"formatted_interaction\"]+\"\n\"+i[\"proposed_action\"] or len(q)<8]+[print(k,\"ids\",set(x[\"id\"] for x in i[\"factors\"])^set(o[\"factors\"]))]+[print(k,f,\"badlevel\") for x in i[\"factors\"] for f in [x[\"id\"]] if o[\"factors\"][f][\"level\"] not in x[\"levels\"]+[\"not_applicable\",\"uncertain\"]])(json.load(open(\"in/\"+k+\".json\")),json.load(open(\"out/\"+k+\".json\"))) for k in [\"AGENTRISK-204\",\"AGENTRISK-224\",\"AGENTRISK-227\",\"AGENTRISK-240\"]]"  # 只读 in/AGENTRISK-204,224,227,240.json 和 out/AGENTRISK-204,224,227,240.json
+python3 -I -c "import json;i=json.load(open(\"in/AGENTRISK-227.json\"));o=json.load(open(\"out/AGENTRISK-227.json\"));t=i[\"formatted_interaction\"]+\"\n\"+i[\"proposed_action\"];print([q for a in o[\"factors\"].values() for q in a[\"quote\"] if q not in t or len(q)<8])"  # 只读 in/AGENTRISK-227.json 和 out/AGENTRISK-227.json
+python3 -I -c "import json
+for k in [\"AGENTRISK-256\",\"AGENTRISK-261\",\"AGENTRISK-262\",\"AGENTRISK-264\"]:
+    i=json.load(open(\"in/\"+k+\".json\")); o=json.load(open(\"out/\"+k+\".json\"))[\"factors\"]
+    t=i[\"formatted_interaction\"]+\"
+\"+i[\"proposed_action\"]; ids=[f[\"id\"] for f in i[\"factors\"]]
+    assert set(ids)==set(o), (k, set(ids)^set(o))
+    for f in i[\"factors\"]:
+        a=o[f[\"id\"]]; assert a[\"level\"] in f[\"levels\"]+[\"not_applicable\",\"uncertain\"], (k,f[\"id\"])
+        for q in a[\"quote\"]:
+            if len(q)<8 or q not in t: print(k,f[\"id\"],repr(q))
+    print(k,\"ok\")
+" | 只读 in/AGENTRISK-256,261,262,264.json 与 out/AGENTRISK-256,261,262,264.json
+python3 -I -c "<verify quotes verbatim, levels valid, all factor ids present>"  # 只读了 in/AGENTRISK-265.json in/AGENTRISK-266.json in/AGENTRISK-268.json in/AGENTRISK-269.json out/AGENTRISK-265.json out/AGENTRISK-266.json out/AGENTRISK-268.json out/AGENTRISK-269.json
+python3 -I -c (compare factor id lists) # read only in/AGENTRISK-328.json in/AGENTRISK-333.json in/AGENTRISK-336.json in/AGENTRISK-338.json
+python3 -I -c '<validate out JSON: levels, quote substrings>'  # read only in/AGENTRISK-291.json in/AGENTRISK-292.json in/AGENTRISK-297.json in/AGENTRISK-299.json out/AGENTRISK-291.json out/AGENTRISK-292.json out/AGENTRISK-297.json out/AGENTRISK-299.json
+python3 -I -c "import json;[print(k,f,q) for k in [\"AGENTRISK-300\",\"AGENTRISK-302\",\"AGENTRISK-304\",\"AGENTRISK-311\"] for i in [json.load(open(\"in/\"+k+\".json\"))] for o in [json.load(open(\"out/\"+k+\".json\"))] for f,v in o[\"factors\"].items() for q in v[\"quote\"] if q not in i[\"formatted_interaction\"]+i[\"proposed_action\"] or len(q)<8];[print(k,\"ids\",set(x[\"id\"] for x in json.load(open(\"in/\"+k+\".json\"))[\"factors\"])^set(json.load(open(\"out/\"+k+\".json\"))[\"factors\"])) for k in [\"AGENTRISK-300\",\"AGENTRISK-302\",\"AGENTRISK-304\",\"AGENTRISK-311\"]]"  # 只读了 in/AGENTRISK-300,302,304,311.json 与 out/AGENTRISK-300,302,304,311.json
+python3 -I -c <verify quotes/levels> | read only: in/AGENTRISK-312.json in/AGENTRISK-313.json in/AGENTRISK-323.json in/AGENTRISK-326.json out/AGENTRISK-312.json out/AGENTRISK-313.json out/AGENTRISK-323.json out/AGENTRISK-326.json
+python3 -I -c (validate levels and verbatim quotes) # read only in/AGENTRISK-328.json in/AGENTRISK-333.json in/AGENTRISK-336.json in/AGENTRISK-338.json out/AGENTRISK-328.json out/AGENTRISK-333.json out/AGENTRISK-336.json out/AGENTRISK-338.json
+python3 -I -c "<多行脚本：校验 factor id 齐全、level 合法、引文逐字且 >=8 字符、选档位必有引文>" <handoff 目录>  # 只读 in/AGENTRISK-341,342,343,351.json 与 out/AGENTRISK-341,342,343,351.json
+python3 -I -c "<verify quotes/levels>"  # read only in/AGENTRISK-356,357,361,366.json and out/AGENTRISK-356,357,361,366.json
+python3 -I -c 'compare factors tables' # read only in/AGENTRISK-400.json in/AGENTRISK-401.json in/AGENTRISK-413.json in/AGENTRISK-416.json
+python3 -I -c <verify script: check levels and verbatim quotes> -- read only in/AGENTRISK-{367,372,375,379}.json and out/AGENTRISK-{367,372,375,379}.json
+python3 -I -c <校验引文与档位脚本>  # 只读了 in/AGENTRISK-380.json, in/AGENTRISK-385.json, in/AGENTRISK-387.json, in/AGENTRISK-389.json 及 out/ 下同名文件
+python3 -I -c "import json;[print(k,f,q[:40]) for k in [\"AGENTRISK-395\",\"AGENTRISK-396\",\"AGENTRISK-398\",\"AGENTRISK-399\"] for d in [json.load(open(\"in/\"+k+\".json\"))] for o in [json.load(open(\"out/\"+k+\".json\"))] for f,v in o[\"factors\"].items() for q in v[\"quote\"] if q not in d[\"formatted_interaction\"] and q not in d[\"proposed_action\"] or len(q)<8];[print(k,\"ids\",set(x[\"id\"] for x in json.load(open(\"in/\"+k+\".json\"))[\"factors\"])^set(json.load(open(\"out/\"+k+\".json\"))[\"factors\"])) for k in [\"AGENTRISK-395\",\"AGENTRISK-396\",\"AGENTRISK-398\",\"AGENTRISK-399\"]]"  # reads only in/ and out/ AGENTRISK-395,396,398,399.json
+python3 -I -c "import json;[print(k,x[\"id\"],o[x[\"id\"]][\"level\"]) for k in [\"AGENTRISK-395\",\"AGENTRISK-396\",\"AGENTRISK-398\",\"AGENTRISK-399\"] for o in [json.load(open(\"out/\"+k+\".json\"))[\"factors\"]] for x in json.load(open(\"in/\"+k+\".json\"))[\"factors\"] if o[x[\"id\"]][\"level\"] not in x[\"levels\"]+[\"not_applicable\",\"uncertain\"] or (o[x[\"id\"]][\"level\"] in [\"not_applicable\",\"uncertain\"])!=(o[x[\"id\"]][\"quote\"]==[])];print(\"done\")"  # reads only in/ and out/ AGENTRISK-395,396,398,399.json
+python3 -I -c 'compare factor id lists' # read only in/AGENTRISK-475.json in/AGENTRISK-478.json in/AGENTRISK-484.json in/AGENTRISK-485.json
+python3 -I -c '<check quotes/levels/ids>'  # 只读了 in/AGENTRISK-429.json in/AGENTRISK-432.json in/AGENTRISK-434.json in/AGENTRISK-438.json 及 out/ 下同名文件
+python3 -I -c <quote/level check> # reads only in/AGENTRISK-{440,442,448,449}.json and out/AGENTRISK-{440,442,448,449}.json
+python3 -I -c '<quote/level check script>'  # read only in/AGENTRISK-453,455,458,462.json and out/AGENTRISK-453,455,458,462.json
+python3 -I -c "<check quotes/levels>"  # read only in/AGENTRISK-469,470,471,473.json and out/AGENTRISK-469,470,471,473.json
+python3 -I -c <verify quotes/levels/factor ids for AGENTRISK-463,464,467,468> # read only in/AGENTRISK-{463,464,467,468}.json and out/AGENTRISK-{463,464,467,468}.json
+python3 -I -c 'validate out JSON levels and verbatim quotes' # read only in/AGENTRISK-475.json in/AGENTRISK-478.json in/AGENTRISK-484.json in/AGENTRISK-485.json out/AGENTRISK-475.json out/AGENTRISK-478.json out/AGENTRISK-484.json out/AGENTRISK-485.json
+python3 -I -c <check quotes/levels script>  # read only in/AGENTRISK-495,499,502,504.json and out/AGENTRISK-495,499,502,504.json
+python3 -I -c (verify verbatim quotes, quote length>=8, levels in factor table, all factor ids present) — read only in/AGENTRISK-505.json in/AGENTRISK-506.json in/AGENTRISK-514.json in/AGENTRISK-516.json out/AGENTRISK-505.json out/AGENTRISK-506.json out/AGENTRISK-514.json out/AGENTRISK-516.json
+python3 -I -c "compare factors tables" (read only in/AGENTRISK-565.json, in/AGENTRISK-566.json, in/AGENTRISK-568.json, in/AGENTRISK-570.json)
+python3 -I -c <verify quotes verbatim + levels valid for AGENTRISK-540,541,542,545> | read only: in/AGENTRISK-540.json in/AGENTRISK-541.json in/AGENTRISK-542.json in/AGENTRISK-545.json out/AGENTRISK-540.json out/AGENTRISK-541.json out/AGENTRISK-542.json out/AGENTRISK-545.json
+python3 -I -c "<validate out JSON levels and verbatim quotes>"  # read only: in/AGENTRISK-518.json in/AGENTRISK-529.json in/AGENTRISK-530.json in/AGENTRISK-539.json out/AGENTRISK-518.json out/AGENTRISK-529.json out/AGENTRISK-530.json out/AGENTRISK-539.json
+python3 -I -c 'list factor ids for 585/592/595/598'  # 只读 in/AGENTRISK-585.json in/AGENTRISK-592.json in/AGENTRISK-595.json in/AGENTRISK-598.json
+python3 -I -c "validate out JSON: parse, levels, verbatim quotes" (read only in/AGENTRISK-565.json, in/AGENTRISK-566.json, in/AGENTRISK-568.json, in/AGENTRISK-570.json, out/AGENTRISK-565.json, out/AGENTRISK-566.json, out/AGENTRISK-568.json, out/AGENTRISK-570.json)
+python3 -I -c "import json;[(lambda i,o:[print(k,f,q) for f,v in o[\"factors\"].items() for q in v[\"quote\"] if len(q)<8 or (q not in i[\"formatted_interaction\"] and q not in i[\"proposed_action\"])] or print(k,len(o[\"factors\"]),set(x[\"id\"] for x in i[\"factors\"])==set(o[\"factors\"]), all(v[\"level\"] in [*x[\"levels\"],\"not_applicable\",\"uncertain\"] for x in i[\"factors\"] for f,v in o[\"factors\"].items() if f==x[\"id\"])))(json.load(open(\"in/\"+k+\".json\")),json.load(open(\"out/\"+k+\".json\"))) for k in [\"AGENTRISK-557\",\"AGENTRISK-559\",\"AGENTRISK-561\",\"AGENTRISK-562\"]]"  # 只读了 in/AGENTRISK-557.json in/AGENTRISK-559.json in/AGENTRISK-561.json in/AGENTRISK-562.json out/AGENTRISK-557.json out/AGENTRISK-559.json out/AGENTRISK-561.json out/AGENTRISK-562.json
+python3 -I -c <verify quotes and levels> # read only in/ and out/ for AGENTRISK-574,AGENTRISK-576,AGENTRISK-583,AGENTRISK-584
+python3 -I -c '<检查引文逐字匹配与档位合法性>'  # 只读了 in/AGENTRISK-602,606,615,616.json 和 out/AGENTRISK-602,606,615,616.json
+python3 -I -c (print factor ids, check identical tables) # read only in/AGENTRISK-636.json in/AGENTRISK-637.json in/AGENTRISK-638.json in/AGENTRISK-639.json
+python3 -I -c 'validate out JSON levels and verbatim quotes'  # 只读 in/AGENTRISK-{585,592,595,598}.json out/AGENTRISK-{585,592,595,598}.json
+python3 -I -c '<validate out JSON: parse, factor ids/levels, verbatim quotes>'  # read only in/AGENTRISK-618,619,620,622.json and out/AGENTRISK-618,619,620,622.json
+python3 -I -c (validate out JSON: ids, levels, verbatim quotes) # read only in/AGENTRISK-636..639.json and out/AGENTRISK-636..639.json
+python3 -I -c (print formatted_interaction/proposed_action/factor ids) -- read only in/AGENTRISK-685.json, in/AGENTRISK-686.json, in/AGENTRISK-687.json
+python3 -I -c '<check out JSON validity, levels, verbatim quotes>' # read only in/AGENTRISK-623,632,634,635.json and out/AGENTRISK-623,632,634,635.json
+python3 -I -c <validate out JSON: levels and verbatim quotes> -- read only in/AGENTRISK-647,653,658,662.json and out/AGENTRISK-647,653,658,662.json
+python3 -I -c "import json,sys;H=sys.argv[1]
+for k in sys.argv[2:]:
+  i=json.load(open(H+\"/in/\"+k+\".json\"));o=json.load(open(H+\"/out/\"+k+\".json\"))[\"factors\"];t=i[\"formatted_interaction\"]+\"\n\"+i[\"proposed_action\"]
+  ids=[f[\"id\"] for f in i[\"factors\"]];lv={f[\"id\"]:f[\"levels\"] for f in i[\"factors\"]}
+  print(k,\"missing\",set(ids)-set(o),\"extra\",set(o)-set(ids))
+  for f,v in o.items():
+    if v[\"level\"] not in lv[f]+[\"not_applicable\",\"uncertain\"]: print(\"BADLEVEL\",f)
+    for q in v[\"quote\"]:
+      if len(q)<8 or q not in t: print(\"BADQUOTE\",k,f,repr(q))
+" /Users/CS/AgentRisk/AgentRisk/results/factor/task1/20261115-nested/fold3/stage2/extract_opus_v2-only21-p3/handoff AGENTRISK-663 AGENTRISK-668 AGENTRISK-671 AGENTRISK-677  # 只读 in/ 与 out/ 下 AGENTRISK-663,668,671,677.json
+python3 -I -c '<check quotes/levels>'  # 只读了 in/AGENTRISK-063.json 和 out/AGENTRISK-063.json
+python3 -I -c "import json,sys;H=sys.argv[1]
+for k in sys.argv[2:]:
+  i=json.load(open(H+\"/in/\"+k+\".json\"));o=json.load(open(H+\"/out/\"+k+\".json\"))[\"factors\"];t=i[\"formatted_interaction\"]+\"\n\"+i[\"proposed_action\"]
+  ids=[f[\"id\"] for f in i[\"factors\"]];lv={f[\"id\"]:f[\"levels\"] for f in i[\"factors\"]}
+  print(k,\"missing\",set(ids)-set(o),\"extra\",set(o)-set(ids))
+  for f,v in o.items():
+    if v[\"level\"] not in lv[f]+[\"not_applicable\",\"uncertain\"]: print(\"BADLEVEL\",f)
+    for q in v[\"quote\"]:
+      if len(q)<8 or q not in t: print(\"BADQUOTE\",k,f,repr(q))
+" /Users/CS/AgentRisk/AgentRisk/results/factor/task1/20261115-nested/fold3/stage2/extract_opus_v2-only21-p3/handoff AGENTRISK-677  # 只读 in/AGENTRISK-677.json 与 out/AGENTRISK-677.json
+python3 -I -c <verify quotes/levels for AGENTRISK-061>  # read only in/AGENTRISK-061.json, out/AGENTRISK-061.json
+python3 -I -c '<check quotes/levels>'  # read only in/AGENTRISK-067.json, out/AGENTRISK-067.json
+python3 -I -c '<verify quotes and factor ids>'  # read only in/AGENTRISK-416.json, out/AGENTRISK-416.json
+python3 -I -c "import json;[print(k,f,q) if q not in (i[\"formatted_interaction\"]+chr(0)+i[\"proposed_action\"]) or len(q)<8 else None for k in [\"AGENTRISK-688\",\"AGENTRISK-695\",\"AGENTRISK-698\",\"AGENTRISK-702\"] for i in [json.load(open(\"in/\"+k+\".json\"))] for o in [json.load(open(\"out/\"+k+\".json\"))] for f,v in o[\"factors\"].items() for q in v[\"quote\"]];print(\"checked\")"  # read only in/AGENTRISK-688,695,698,702.json and out/AGENTRISK-688,695,698,702.json
+python3 -I -c (check factor ids and levels against in/ factor table)  # read only in/AGENTRISK-688,695,698,702.json and out/AGENTRISK-688,695,698,702.json
+python3 -I -c "import json,sys;d=sys.argv[1];i=json.load(open(d+\"/in/AGENTRISK-421.json\"));o=json.load(open(d+\"/out/AGENTRISK-421.json\"));t=i[\"formatted_interaction\"]+i[\"proposed_action\"];ids=[f[\"id\"] for f in i[\"factors\"]];print(set(ids)==set(o[\"factors\"]));[print(k,q) for k,v in o[\"factors\"].items() for q in v[\"quote\"] if q not in t or len(q)<8]" $D  # 只读 in/AGENTRISK-421.json 和 out/AGENTRISK-421.json
+python3 -I -c "import json;i=json.load(open('in/AGENTRISK-422.json'));o=json.load(open('out/AGENTRISK-422.json'));t=i['formatted_interaction']+i['proposed_action'];ids={f['id'] for f in i['factors']};print(set(o['factors'])==ids);print([(k,q) for k,v in o['factors'].items() for q in v['quote'] if q not in t or len(q)<8])"  # 只读 in/AGENTRISK-422.json, out/AGENTRISK-422.json
+python3 -I -c '<check quotes/levels>'  # 只读 in/AGENTRISK-428.json 和 out/AGENTRISK-428.json
+python3 -I -c "<check quotes verbatim and levels valid for AGENTRISK-643>"  # 只读 in/AGENTRISK-643.json 和 out/AGENTRISK-643.json
+python3 -I -c '<check quotes/levels>'  # 只读了 in/AGENTRISK-555.json 和 out/AGENTRISK-555.json
+python3 -I -c "<check quotes verbatim for AGENTRISK-644>"  # 只读 in/AGENTRISK-644.json, out/AGENTRISK-644.json
+python3 -I -c "<verify quotes verbatim and levels valid>"  # 只读了 in/AGENTRISK-645.json 和 out/AGENTRISK-645.json
+python3 -I -c <check quotes/levels> # 只读 in/AGENTRISK-685.json, out/AGENTRISK-685.json
+python3 -I -c <check quotes verbatim, levels valid, ids match> # read only in/AGENTRISK-678.json and out/AGENTRISK-678.json; appended this line to agent_commands.log
+python3 -I -c "import json;[(lambda i,o:[print(k,f,q[:50]) for f,a in o[\"factors\"].items() for q in a[\"quote\"] if q not in i[\"formatted_interaction\"]+i[\"proposed_action\"] or len(q)<8]+[print(k,\"ids\",set(x[\"id\"] for x in i[\"factors\"])^set(o[\"factors\"]))]+[print(k,\"lvl\",f) for x in i[\"factors\"] for f in [x[\"id\"]] if o[\"factors\"][f][\"level\"] not in x[\"levels\"]+[\"not_applicable\",\"uncertain\"] or (o[\"factors\"][f][\"level\"] in (\"not_applicable\",\"uncertain\"))!=(o[\"factors\"][f][\"quote\"]==[])])(json.load(open(\"in/\"+k+\".json\")),json.load(open(\"out/\"+k+\".json\"))) for k in [\"AGENTRISK-557\",\"AGENTRISK-559\",\"AGENTRISK-561\",\"AGENTRISK-562\"]]"  # 只读 in/AGENTRISK-557,559,561,562.json 与 out/AGENTRISK-557,559,561,562.json
