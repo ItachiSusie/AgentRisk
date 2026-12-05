@@ -198,12 +198,15 @@ def traincv_table(runs, task, field, verdicts):
         settings = r["config"].get("settings", {})
         name, _, retrieval = prompt.partition("@")
         method, _, k = retrieval.rpartition("-k") if retrieval else ("—", "", "0")
+        prompt_cell = "`{}`".format(name)
+        if r["config"].get("severity_gate") or settings.get("severity_gate"):  # -sevgate-* runs of harness/
+            prompt_cell += " + Task 1 判断（{}）".format(r["config"].get("gate_rule") or settings.get("gate_rule"))
         m = r["metrics"]
         n_scored = m["n_success"]
         note = "（每折限 {} 例）".format(settings["limit"]) if settings.get("limit") else ""
         verdict = verdicts.get(prompt, "—") if (r["model"] == "claude-opus-4-8" and not settings.get("limit")) else "—"
-        lines.append("| {} | `{}` | {} | {} | {} | {} | {}{} | {} | {} | `{}` |".format(
-            r["model"], name, method, k, settings.get("samples", 1), r["split"], n_scored, note,
+        lines.append("| {} | {} | {} | {} | {} | {} | {}{} | {} | {} | `{}` |".format(
+            r["model"], prompt_cell, method, k, settings.get("samples", 1), r["split"], n_scored, note,
             "{:.4f}".format(m[field]), verdict, rel(r["dir"])))
     return "\n".join(lines)
 

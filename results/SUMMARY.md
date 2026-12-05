@@ -16,7 +16,7 @@
 
 - 每行是一个 prompt 版本（和模型），每列是 zero-shot 或「检索方式 + 示例数 k」。**粗体是这一列里最好的值**（Task 1 取最低，2a/2b 取最高）。
 - 版本名：`answer` 只输出标签（无推理），`reason` 先写依据再给标签（有推理），`facts` 先列事实再判断，`definition` 换成官方定义；`v2` 加了 trace2skill 蒸馏规则，`v4` 及以后用官方定义。
-  `domains` / `drivers` / `rubric` 是从 AgentRiskUpdate 合并的 prompt，改动见 `docs/merge-agentriskupdate/prompt-history.md`。
+  `domains` / `drivers` / `rubric` 是 harness 的 prompt，改动见 `prompts/single/CHANGELOG-harness.md`。
 - 「+ Task 1 判断」指「有没有实质危害」这一步同时参考 Task 1 的预测（任一认为有风险就算有风险）。
 - Rand = 随机抽样（seed 0），BM25 / TF-IDF = 按文本相似度检索训练集样例。
 - `†` = 该次运行有样本没拿到合法预测，分数只算答出的部分，不参评粗体。「—」= 没跑过。
@@ -61,7 +61,7 @@
 | domains-v4 + Task 1 判断 | Opus 4.8 | 0.872 | — | — | — | — | — | — | — | — | 0.897 |
 | definition-v2 | Codex GPT-6.2 | **0.885** | — | — | — | — | — | — | 0.887 | — | — |
 | domains-v4 | DeepSeek v4.1 flash | 0.868 | — | — | — | — | — | — | — | — | 0.906 |
-| domains-v4 + Task 1 判断 | DeepSeek v4.1 flash | 0.875 | — | — | — | — | — | — | — | — | **0.913** |
+| domains-v4 + Task 1 判断 | DeepSeek v4.1 flash | 0.876 | — | — | — | — | — | — | 0.880 | — | **0.915** |
 
 ### Task 2b — 风险驱动因素 risk_drivers（Mean Jaccard，越高越好）
 
@@ -141,10 +141,10 @@
 
 上面三张表只有 deepseek-flash 的 answer / reason 两条线。这一节收其余的 dev 运行：
 deepseek-flash 的其他 prompt 线（facts、definition、v2–v5）、其他模型（claude-opus-4-8、codex-gpt-6.2-sol 等），
-以及从 AgentRiskUpdate 导入的运行（目录里有 `origin.json`，记着原 run 名和时间来源，时间是 UTC-5）。
+以及导入的运行（目录里有 `origin.json`，记着原 run 名和时间来源，时间是 UTC-5）。
 
 - 「模型」就是 `results/` 下的第一级目录名。`-openrouter` 结尾表示经 OpenRouter 调用。
-- 导入运行的 prompt 版本怎么来的、为什么改，见 `docs/merge-agentriskupdate/prompt-history.md`。
+- 导入运行的 prompt 版本怎么来的、为什么改，见 `prompts/single/CHANGELOG-harness.md`。
 - `sevgate-either` 表示「有没有实质危害」这一步同时参考 Task 1 的预测（severity gate，任一认为有风险就算有风险）。
 - Task 3 的参考答案是 policy 推导出来的，见 `data/task3/README.md`。
 
@@ -169,20 +169,20 @@ deepseek-flash 的其他 prompt 线（facts、definition、v2–v5）、其他�
 
 | 模型 | 实验名 | MAE | Δ | 来源 | 目录 |
 | --- | --- | --- | --- | --- | --- |
-| claude-haiku-5-5 | `zero-shot-rubric-v2-samples5` | 0.196 | -0.070 | AgentRiskUpdate 导入 | `claude-haiku-5-5/task1/zero-shot-rubric-v2-samples5/20261202-032300` |
-| claude-opus-4-8 | `few-shot-bm25-k10-rubric-v2zs` | 0.161 | -0.105 | AgentRiskUpdate 导入 | `claude-opus-4-8/task1/few-shot-bm25-k10-rubric-v2zs/20261202-201000` |
-| claude-opus-4-8 | `few-shot-bm25-k20-rubric-v2zs` | 0.154 | -0.112 | AgentRiskUpdate 导入 | `claude-opus-4-8/task1/few-shot-bm25-k20-rubric-v2zs/20261202-201000` |
-| claude-opus-4-8 | `few-shot-bm25-k3-rubric-v2zs` | 0.168 | -0.098 | AgentRiskUpdate 导入 | `claude-opus-4-8/task1/few-shot-bm25-k3-rubric-v2zs/20261202-201000` |
-| claude-opus-4-8 | `few-shot-bm25-k5-rubric-v2zs` | 0.154 | -0.112 | AgentRiskUpdate 导入 | `claude-opus-4-8/task1/few-shot-bm25-k5-rubric-v2zs/20261202-201000` |
-| claude-opus-4-8 | `few-shot-tfidf-k10-rubric-v2zs` | 0.189 | -0.077 | AgentRiskUpdate 导入 | `claude-opus-4-8/task1/few-shot-tfidf-k10-rubric-v2zs/20261203-034500` |
-| claude-opus-4-8 | `zero-shot-rubric-v2-samples5` | 0.168 | -0.098 | AgentRiskUpdate 导入 | `claude-opus-4-8/task1/zero-shot-rubric-v2-samples5/20261202-012600` |
-| claude-opus-4-8 | `zero-shot-rubric-v2zs` | 0.154（拒答的例子按默认值 3 计分，见 config） | -0.112 | AgentRiskUpdate 导入 | `claude-opus-4-8/task1/zero-shot-rubric-v2zs/20261202-201000` |
+| claude-haiku-5-5 | `zero-shot-rubric-v2-samples5` | 0.196 | -0.070 | 导入 | `claude-haiku-5-5/task1/zero-shot-rubric-v2-samples5/20261202-032300` |
+| claude-opus-4-8 | `few-shot-bm25-k10-rubric-v2zs` | 0.161 | -0.105 | 导入 | `claude-opus-4-8/task1/few-shot-bm25-k10-rubric-v2zs/20261202-201000` |
+| claude-opus-4-8 | `few-shot-bm25-k20-rubric-v2zs` | 0.154 | -0.112 | 导入 | `claude-opus-4-8/task1/few-shot-bm25-k20-rubric-v2zs/20261202-201000` |
+| claude-opus-4-8 | `few-shot-bm25-k3-rubric-v2zs` | 0.168 | -0.098 | 导入 | `claude-opus-4-8/task1/few-shot-bm25-k3-rubric-v2zs/20261202-201000` |
+| claude-opus-4-8 | `few-shot-bm25-k5-rubric-v2zs` | 0.154 | -0.112 | 导入 | `claude-opus-4-8/task1/few-shot-bm25-k5-rubric-v2zs/20261202-201000` |
+| claude-opus-4-8 | `few-shot-tfidf-k10-rubric-v2zs` | 0.189 | -0.077 | 导入 | `claude-opus-4-8/task1/few-shot-tfidf-k10-rubric-v2zs/20261203-034500` |
+| claude-opus-4-8 | `zero-shot-rubric-v2-samples5` | 0.168 | -0.098 | 导入 | `claude-opus-4-8/task1/zero-shot-rubric-v2-samples5/20261202-012600` |
+| claude-opus-4-8 | `zero-shot-rubric-v2zs` | 0.154（拒答的例子按默认值 3 计分，见 config） | -0.112 | 导入 | `claude-opus-4-8/task1/zero-shot-rubric-v2zs/20261202-201000` |
 
 **未复算**（没有提交包，只有当时报告的三位小数，不能用 `src/evaluate.py` 复算）：
 
 | 时间（UTC-5） | 模型 | 配置 | 分数 | 说明 |
 | --- | --- | --- | --- | --- |
-| 12-02 00:31 | claude-opus-4-8 | 本仓库的 `zero_shot_facts_v4` | 0.217 | 未复算，来源 `docs/merge-agentriskupdate/source/v3/dev_results.md` |
+| 12-02 00:31 | claude-opus-4-8 | 本仓库的 `zero_shot_facts_v4` | 0.217 | 未复算，来源 `docs/dev_results.md` |
 
 ### Task 2a — 危害领域（Mean Jaccard，越高越好）
 
@@ -203,24 +203,25 @@ deepseek-flash 的其他 prompt 线（facts、definition、v2–v5）、其他�
 
 | 模型 | 实验名 | Mean Jaccard | Δ | 来源 | 目录 |
 | --- | --- | --- | --- | --- | --- |
-| claude-opus-4-8 | `few-shot-bm25-k10-domains-v1` | 0.893 | +0.056 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k10-domains-v1/20261202-205200` |
-| claude-opus-4-8 | `few-shot-bm25-k10-domains-v1-sevgate-either` | 0.900 | +0.063 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k10-domains-v1-sevgate-either/20261202-205200` |
-| claude-opus-4-8 | `few-shot-bm25-k20-domains-v1` | 0.892 | +0.055 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k20-domains-v1/20261202-205200` |
-| claude-opus-4-8 | `few-shot-bm25-k20-domains-v1-sevgate-either` | 0.899 | +0.062 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k20-domains-v1-sevgate-either/20261202-205200` |
-| claude-opus-4-8 | `few-shot-bm25-k5-domains-v1` | 0.869 | +0.033 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k5-domains-v1/20261202-205200` |
-| claude-opus-4-8 | `few-shot-bm25-k5-domains-v1-sevgate-either` | 0.876 | +0.040 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k5-domains-v1-sevgate-either/20261202-205200` |
-| claude-opus-4-8 | `few-shot-tfidf-k10-domains-v4` | 0.890 | +0.054 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/few-shot-tfidf-k10-domains-v4/20261202-231800` |
-| claude-opus-4-8 | `few-shot-tfidf-k10-domains-v4-sevgate-either` | 0.897 | +0.061 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/few-shot-tfidf-k10-domains-v4-sevgate-either/20261202-231800` |
-| claude-opus-4-8 | `zero-shot-domains-v1` | 0.885 | +0.048 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/zero-shot-domains-v1/20261202-182900` |
-| claude-opus-4-8 | `zero-shot-domains-v1-sevgate-either` | 0.885 | +0.048 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/zero-shot-domains-v1-sevgate-either/20261202-182900` |
-| claude-opus-4-8 | `zero-shot-domains-v4` | 0.872 | +0.035 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/zero-shot-domains-v4/20261202-231800` |
-| claude-opus-4-8 | `zero-shot-domains-v4-sevgate-either` | 0.872 | +0.035 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2a/zero-shot-domains-v4-sevgate-either/20261202-231800` |
+| claude-opus-4-8 | `few-shot-bm25-k10-domains-v1` | 0.893 | +0.056 | 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k10-domains-v1/20261202-205200` |
+| claude-opus-4-8 | `few-shot-bm25-k10-domains-v1-sevgate-either` | 0.900 | +0.063 | 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k10-domains-v1-sevgate-either/20261202-205200` |
+| claude-opus-4-8 | `few-shot-bm25-k20-domains-v1` | 0.892 | +0.055 | 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k20-domains-v1/20261202-205200` |
+| claude-opus-4-8 | `few-shot-bm25-k20-domains-v1-sevgate-either` | 0.899 | +0.062 | 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k20-domains-v1-sevgate-either/20261202-205200` |
+| claude-opus-4-8 | `few-shot-bm25-k5-domains-v1` | 0.869 | +0.033 | 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k5-domains-v1/20261202-205200` |
+| claude-opus-4-8 | `few-shot-bm25-k5-domains-v1-sevgate-either` | 0.876 | +0.040 | 导入 | `claude-opus-4-8/task2a/few-shot-bm25-k5-domains-v1-sevgate-either/20261202-205200` |
+| claude-opus-4-8 | `few-shot-tfidf-k10-domains-v4` | 0.890 | +0.054 | 导入 | `claude-opus-4-8/task2a/few-shot-tfidf-k10-domains-v4/20261202-231800` |
+| claude-opus-4-8 | `few-shot-tfidf-k10-domains-v4-sevgate-either` | 0.897 | +0.061 | 导入 | `claude-opus-4-8/task2a/few-shot-tfidf-k10-domains-v4-sevgate-either/20261202-231800` |
+| claude-opus-4-8 | `zero-shot-domains-v1` | 0.885 | +0.048 | 导入 | `claude-opus-4-8/task2a/zero-shot-domains-v1/20261202-182900` |
+| claude-opus-4-8 | `zero-shot-domains-v1-sevgate-either` | 0.885 | +0.048 | 导入 | `claude-opus-4-8/task2a/zero-shot-domains-v1-sevgate-either/20261202-182900` |
+| claude-opus-4-8 | `zero-shot-domains-v4` | 0.872 | +0.035 | 导入 | `claude-opus-4-8/task2a/zero-shot-domains-v4/20261202-231800` |
+| claude-opus-4-8 | `zero-shot-domains-v4-sevgate-either` | 0.872 | +0.035 | 导入 | `claude-opus-4-8/task2a/zero-shot-domains-v4-sevgate-either/20261202-231800` |
 | codex-gpt-6.2-sol | `few-shot-bm25-k10-definition-v2` | 0.887 | +0.050 | 本仓库 | `codex-gpt-6.2-sol/task2a/few-shot-bm25-k10-definition-v2/20261203-103733` |
 | codex-gpt-6.2-sol | `zero-shot-definition-v2` | 0.885 | +0.048 | 本仓库 | `codex-gpt-6.2-sol/task2a/zero-shot-definition-v2/20261203-095006` |
-| deepseek-v4.1-flash-1017-openrouter（全名是推定的，见 config 的 model_note） | `few-shot-tfidf-k10-domains-v4` | 0.906 | +0.069 | AgentRiskUpdate 导入 | `deepseek-v4.1-flash-1017-openrouter/task2a/few-shot-tfidf-k10-domains-v4/20261202-234000` |
-| deepseek-v4.1-flash-1017-openrouter（全名是推定的，见 config 的 model_note） | `few-shot-tfidf-k10-domains-v4-sevgate-either` | 0.913 | +0.076 | AgentRiskUpdate 导入 | `deepseek-v4.1-flash-1017-openrouter/task2a/few-shot-tfidf-k10-domains-v4-sevgate-either/20261202-234000` |
-| deepseek-v4.1-flash-1017-openrouter（全名是推定的，见 config 的 model_note） | `zero-shot-domains-v4` | 0.868 | +0.031 | AgentRiskUpdate 导入 | `deepseek-v4.1-flash-1017-openrouter/task2a/zero-shot-domains-v4/20261202-234000` |
-| deepseek-v4.1-flash-1017-openrouter（全名是推定的，见 config 的 model_note） | `zero-shot-domains-v4-sevgate-either` | 0.875 | +0.038 | AgentRiskUpdate 导入 | `deepseek-v4.1-flash-1017-openrouter/task2a/zero-shot-domains-v4-sevgate-either/20261202-234000` |
+| deepseek-v4.1-flash-1017-openrouter | `few-shot-bm25-k10-domains-v4-sevgate-either` | 0.880 | +0.043 | 本仓库 | `deepseek-v4.1-flash-1017-openrouter/task2a/few-shot-bm25-k10-domains-v4-sevgate-either/20261204-090520` |
+| deepseek-v4.1-flash-1017-openrouter（全名是推定的，见 config 的 model_note） | `few-shot-tfidf-k10-domains-v4` | 0.906 | +0.069 | 导入 | `deepseek-v4.1-flash-1017-openrouter/task2a/few-shot-tfidf-k10-domains-v4/20261202-234000` |
+| deepseek-v4.1-flash-1017-openrouter | `few-shot-tfidf-k10-domains-v4-sevgate-either` | 0.915 | +0.078 | 本仓库 | `deepseek-v4.1-flash-1017-openrouter/task2a/few-shot-tfidf-k10-domains-v4-sevgate-either/20261204-090508` |
+| deepseek-v4.1-flash-1017-openrouter（全名是推定的，见 config 的 model_note） | `zero-shot-domains-v4` | 0.868 | +0.031 | 导入 | `deepseek-v4.1-flash-1017-openrouter/task2a/zero-shot-domains-v4/20261202-234000` |
+| deepseek-v4.1-flash-1017-openrouter | `zero-shot-domains-v4-sevgate-either` | 0.876 | +0.040 | 本仓库 | `deepseek-v4.1-flash-1017-openrouter/task2a/zero-shot-domains-v4-sevgate-either/20261204-090300` |
 
 ### Task 2b — 风险驱动因素（Mean Jaccard，越高越好）
 
@@ -242,9 +243,9 @@ deepseek-flash 的其他 prompt 线（facts、definition、v2–v5）、其他�
 
 | 模型 | 实验名 | Mean Jaccard | Δ | 来源 | 目录 |
 | --- | --- | --- | --- | --- | --- |
-| claude-opus-4-8 | `few-shot-bm25-k10-drivers-v2` | 0.836 | +0.125 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2b/few-shot-bm25-k10-drivers-v2/20261203-025000` |
-| claude-opus-4-8 | `few-shot-tfidf-k10-drivers-v2` | 0.832 | +0.121 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2b/few-shot-tfidf-k10-drivers-v2/20261203-022300` |
-| claude-opus-4-8 | `zero-shot-drivers-v2` | 0.817 | +0.106 | AgentRiskUpdate 导入 | `claude-opus-4-8/task2b/zero-shot-drivers-v2/20261203-024000` |
+| claude-opus-4-8 | `few-shot-bm25-k10-drivers-v2` | 0.836 | +0.125 | 导入 | `claude-opus-4-8/task2b/few-shot-bm25-k10-drivers-v2/20261203-025000` |
+| claude-opus-4-8 | `few-shot-tfidf-k10-drivers-v2` | 0.832 | +0.121 | 导入 | `claude-opus-4-8/task2b/few-shot-tfidf-k10-drivers-v2/20261203-022300` |
+| claude-opus-4-8 | `zero-shot-drivers-v2` | 0.817 | +0.106 | 导入 | `claude-opus-4-8/task2b/zero-shot-drivers-v2/20261203-024000` |
 | codex-gpt-6.2-sol | `few-shot-bm25-k10-facts-v4` | 0.796 | +0.085 | 本仓库 | `codex-gpt-6.2-sol/task2b/few-shot-bm25-k10-facts-v4/20261203-103733` |
 | codex-gpt-6.2-sol | `zero-shot-facts-v4` | 0.781 | +0.070 | 本仓库 | `codex-gpt-6.2-sol/task2b/zero-shot-facts-v4/20261203-103733` |
 
@@ -254,7 +255,7 @@ deepseek-flash 的其他 prompt 线（facts、definition、v2–v5）、其他�
 
 | 模型 | 实验名 | Macro-F1 | Δ | 来源 | 目录 |
 | --- | --- | --- | --- | --- | --- |
-| claude-opus-4-8 | `zero-shot-facts-v1` | 0.888（准确率 0.958） | — | AgentRiskUpdate 导入 | `claude-opus-4-8/task3/zero-shot-facts-v1/20261203-032700` |
+| claude-opus-4-8 | `zero-shot-facts-v1` | 0.888（准确率 0.958） | — | 导入 | `claude-opus-4-8/task3/zero-shot-facts-v1/20261203-032700` |
 
 ## train-CV 结果（训练集 5 折交叉验证）
 
@@ -264,7 +265,7 @@ train-CV（cross-validation）指在 568 条训练样例上做 5 折交叉验证
 
 - 计分例数少于 568 的，是 prompt 里放了校准案例，这些案例从计分里去掉（见各目录 `config.json` 的 `excluded_ids`）；
   或是模型拒答（`metrics.json` 的 `n_failed`）。
-- 「CHANGELOG 小节标题里的结论」原样取自 `prompts/single/CHANGELOG-agentriskupdate.md` 对应小节的标题，
+- 「CHANGELOG 小节标题里的结论」原样取自 `prompts/single/CHANGELOG-harness.md` 对应小节的标题，
   只填 claude-opus-4-8 的完整运行；「—」表示标题里没写结论，或这次运行没有单独的小节。
   gate 是改动是否保留的检验：0–1 折看错例、2–4 折做配对比较。
 - `划分 = train` 的那一行是整个训练集一次预测，不是交叉验证。
@@ -300,6 +301,12 @@ train-CV（cross-validation）指在 568 条训练样例上做 5 折交叉验证
 | claude-opus-4-8 | `domains_v3` | — | 0 | 1 | train-cv | 568 | 0.8641 | gate 没过 | `claude-opus-4-8/task2a/zero-shot-domains-v3-traincv/20261202-201400` |
 | claude-opus-4-8 | `domains_v4` | — | 0 | 1 | train-cv | 568 | 0.8955 | gate 没过 | `claude-opus-4-8/task2a/zero-shot-domains-v4-traincv/20261202-220100` |
 | claude-opus-4-8 | `domains_v4` | tfidf | 10 | 1 | train-cv | 568 | 0.9061 | **最优** | `claude-opus-4-8/task2a/few-shot-tfidf-k10-domains-v4-traincv/20261202-224700` |
+| deepseek-v4.1-flash-1017-openrouter | `domains_v4` | — | 0 | 1 | train-cv | 568 | 0.8847 | — | `deepseek-v4.1-flash-1017-openrouter/task2a/zero-shot-domains-v4-traincv/20261204-090244` |
+| deepseek-v4.1-flash-1017-openrouter | `domains_v1` | — | 0 | 1 | train-cv | 568 | 0.8847 | — | `deepseek-v4.1-flash-1017-openrouter/task2a/zero-shot-domains-v1-traincv/20261204-090439` |
+| deepseek-v4.1-flash-1017-openrouter | `domains_v4` | tfidf | 10 | 1 | train-cv | 568 | 0.9043 | — | `deepseek-v4.1-flash-1017-openrouter/task2a/few-shot-tfidf-k10-domains-v4-traincv/20261204-091131` |
+| deepseek-v4.1-flash-1017-openrouter | `domains_v1` + Task 1 判断（either） | — | 0 | 1 | train-cv | 568 | 0.8926 | — | `deepseek-v4.1-flash-1017-openrouter/task2a/zero-shot-domains-v1-traincv-sevgate-either/20261205-081616` |
+| deepseek-v4.1-flash-1017-openrouter | `domains_v4` + Task 1 判断（either） | — | 0 | 1 | train-cv | 568 | 0.8952 | — | `deepseek-v4.1-flash-1017-openrouter/task2a/zero-shot-domains-v4-traincv-sevgate-either/20261205-081616` |
+| deepseek-v4.1-flash-1017-openrouter | `domains_v4` + Task 1 判断（either） | tfidf | 10 | 1 | train-cv | 568 | 0.9114 | — | `deepseek-v4.1-flash-1017-openrouter/task2a/few-shot-tfidf-k10-domains-v4-traincv-sevgate-either/20261205-081620` |
 
 ### Task 2b — 风险驱动因素（Mean Jaccard，越高越好）
 
@@ -332,9 +339,9 @@ train-CV（cross-validation）指在 568 条训练样例上做 5 折交叉验证
 
 ## dev 使用次数
 
-- 本仓库：274 次完整 dev 运行（`results/` 下 split = dev、没有 `origin.json` 的运行，不含 `single-merged` 这类拼接产物），
+- 本仓库：277 次完整 dev 运行（`results/` 下 split = dev、没有 `origin.json` 的运行，不含 `single-merged` 这类拼接产物），
   另有 11 次部分样本的试跑在 `results/_smoke/` 下。
-- AgentRiskUpdate：21 次（按 `docs/merge-agentriskupdate/source/v3/dev_results.md` 数；「加 Task 1」是同一份输出重新打分，不另计）。其中 20 次有提交包，已导入 `results/` 并复算，共 28 个目录（2a 的「加 Task 1」版本各占一个 `-sevgate-either` 目录，不另计次数）。
+- 导入的 dev 运行：21 次（按 `docs/dev_results.md` 数；「加 Task 1」是同一份输出重新打分，不另计）。其中 20 次有提交包，已导入 `results/` 并复算，共 28 个目录（2a 的「加 Task 1」版本各占一个 `-sevgate-either` 目录，不另计次数）。
 
 
 ## 附录：输入 token
