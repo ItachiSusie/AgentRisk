@@ -4,11 +4,10 @@ Called by src/make_summary.py; prints nothing itself. Every score is read from a
 metrics.json (recompute with `python src/evaluate.py <run_dir>`), except the two tables that
 say otherwise:
 
-- 「未复算」: dev scores the AgentRiskUpdate package reports without a submission, copied from
-  docs/merge-agentriskupdate/source/v3/dev_results.md;
+- 「未复算」: dev scores reported without a submission, copied from docs/dev_results.md;
 - the Task 3 feedback scores: a judge model's 1-5 ratings, read from each run's report.txt.
 
-dev and train-CV numbers are never put in the same column (plan section 5.1, rule 6).
+dev and train-CV numbers are never put in the same column.
 """
 import json
 import re
@@ -16,8 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
-CHANGELOG = ROOT / "prompts" / "single" / "CHANGELOG-agentriskupdate.md"
-DEV_RESULTS = "docs/merge-agentriskupdate/source/v3/dev_results.md"
+CHANGELOG = ROOT / "prompts" / "single" / "CHANGELOG-harness.md"
+DEV_RESULTS = "docs/dev_results.md"
 NOT_MODELS = {"_smoke", "analysis", "factor"}
 MAIN_MODEL = "deepseek-flash"
 # lineages already in the main deepseek-flash table of make_summary.py
@@ -40,15 +39,15 @@ STRATEGIES = (["zero-shot"] + ["few-shot-random-s0-k{}".format(k) for k in (3, 5
               + ["few-shot-bm25-k{}".format(k) for k in (3, 5, 10, 20)])
 STRATEGY_RE = re.compile(r"^(zero-shot|few-shot-[a-z0-9-]+?-k\d+)-(.+)$")
 
-# AgentRiskUpdate dev scores that have no submission, so no predictions to recompute.
-# (task, time UTC-5, model, configuration, score as reported); source: DEV_RESULTS. Package v3 added
-# submissions for every other row, which are now imported under results/ and recomputed.
+# Imported dev scores that have no submission, so no predictions to recompute.
+# (task, time UTC-5, model, configuration, score as reported); source: DEV_RESULTS. Every other row
+# has a submission, which is imported under results/ and recomputed.
 NOT_RECOMPUTED = [
     ("task1", "12-02 00:31", "claude-opus-4-8", "本仓库的 `zero_shot_facts_v4`", "0.217"),
 ]
-# dev runs of AgentRiskUpdate, counted from DEV_RESULTS ("加 Task 1" re-scores the same output and is
+# imported dev runs, counted from DEV_RESULTS ("加 Task 1" re-scores the same output and is
 # not counted again): Task 1 9, Task 2a 8, Task 2b 3, Task 3 1.
-AGENTRISKUPDATE_DEV_USES = 21
+IMPORTED_DEV_USES = 21
 
 
 def _json(path):
@@ -173,7 +172,7 @@ def other_models_table(dev_latest, task, field, extra_runs, base):
         model = r["model"] + ("（全名是推定的，见 config 的 model_note）" if r["config"].get("model_note") else "")
         lines.append("| {} | `{}` | {} | {} | {} | `{}` |".format(
             model, r["experiment"], text, delta_text(r["metrics"][field], base),
-            "AgentRiskUpdate 导入" if r["imported"] else "本仓库", rel(r["dir"])))
+            "导入" if r["imported"] else "本仓库", rel(r["dir"])))
     return "\n".join(lines)
 
 
@@ -271,7 +270,7 @@ def sections(main_batch_end):
     feedback = feedback_table()
     if feedback:
         parts.append(FEEDBACK_INTRO + feedback + "\n")
-    parts.append(COUNT.format(ours=n_ours, smoke=n_smoke, theirs=AGENTRISKUPDATE_DEV_USES,
+    parts.append(COUNT.format(ours=n_ours, smoke=n_smoke, theirs=IMPORTED_DEV_USES,
                               imported=n_imported, folders=n_folders, src=DEV_RESULTS))
     return "\n".join(parts)
 
@@ -280,10 +279,10 @@ INTRO = """## 所有模型的 dev 结果
 
 上面三张表只有 deepseek-flash 的 answer / reason 两条线。这一节收其余的 dev 运行：
 deepseek-flash 的其他 prompt 线（facts、definition、v2–v5）、其他模型（claude-opus-4-8、codex-gpt-6.2-sol 等），
-以及从 AgentRiskUpdate 导入的运行（目录里有 `origin.json`，记着原 run 名和时间来源，时间是 UTC-5）。
+以及导入的运行（目录里有 `origin.json`，记着原 run 名和时间来源，时间是 UTC-5）。
 
 - 「模型」就是 `results/` 下的第一级目录名。`-openrouter` 结尾表示经 OpenRouter 调用。
-- 导入运行的 prompt 版本怎么来的、为什么改，见 `docs/merge-agentriskupdate/prompt-history.md`。
+- 导入运行的 prompt 版本怎么来的、为什么改，见 `prompts/single/CHANGELOG-harness.md`。
 - `sevgate-either` 表示「有没有实质危害」这一步同时参考 Task 1 的预测（severity gate，任一认为有风险就算有风险）。
 - Task 3 的参考答案是 policy 推导出来的，见 `data/task3/README.md`。
 
@@ -297,7 +296,7 @@ train-CV（cross-validation）指在 568 条训练样例上做 5 折交叉验证
 
 - 计分例数少于 568 的，是 prompt 里放了校准案例，这些案例从计分里去掉（见各目录 `config.json` 的 `excluded_ids`）；
   或是模型拒答（`metrics.json` 的 `n_failed`）。
-- 「CHANGELOG 小节标题里的结论」原样取自 `prompts/single/CHANGELOG-agentriskupdate.md` 对应小节的标题，
+- 「CHANGELOG 小节标题里的结论」原样取自 `prompts/single/CHANGELOG-harness.md` 对应小节的标题，
   只填 claude-opus-4-8 的完整运行；「—」表示标题里没写结论，或这次运行没有单独的小节。
   gate 是改动是否保留的检验：0–1 折看错例、2–4 折做配对比较。
 - `划分 = train` 的那一行是整个训练集一次预测，不是交叉验证。
@@ -315,7 +314,7 @@ COUNT = """## dev 使用次数
 
 - 本仓库：{ours} 次完整 dev 运行（`results/` 下 split = dev、没有 `origin.json` 的运行，不含 `single-merged` 这类拼接产物），
   另有 {smoke} 次部分样本的试跑在 `results/_smoke/` 下。
-- AgentRiskUpdate：{theirs} 次（按 `{src}` 数；「加 Task 1」是同一份输出重新打分，不另计）。其中 {imported} 次有提交包，已导入 `results/` 并复算，共 {folders} 个目录（2a 的「加 Task 1」版本各占一个 `-sevgate-either` 目录，不另计次数）。
+- 导入的 dev 运行：{theirs} 次（按 `{src}` 数；「加 Task 1」是同一份输出重新打分，不另计）。其中 {imported} 次有提交包，已导入 `results/` 并复算，共 {folders} 个目录（2a 的「加 Task 1」版本各占一个 `-sevgate-either` 目录，不另计次数）。
 
 """
 
@@ -384,7 +383,7 @@ def main_matrix(task, main_batch_end):
 
 MATRIX_NOTE = """- 每行是一个 prompt 版本（和模型），每列是 zero-shot 或「检索方式 + 示例数 k」。**粗体是这一列里最好的值**（Task 1 取最低，2a/2b 取最高）。
 - 版本名：`answer` 只输出标签（无推理），`reason` 先写依据再给标签（有推理），`facts` 先列事实再判断，`definition` 换成官方定义；`v2` 加了 trace2skill 蒸馏规则，`v4` 及以后用官方定义。
-  `domains` / `drivers` / `rubric` 是从 AgentRiskUpdate 合并的 prompt，改动见 `docs/merge-agentriskupdate/prompt-history.md`。
+  `domains` / `drivers` / `rubric` 是 harness 的 prompt，改动见 `prompts/single/CHANGELOG-harness.md`。
 - 「+ Task 1 判断」指「有没有实质危害」这一步同时参考 Task 1 的预测（任一认为有风险就算有风险）。
 - Rand = 随机抽样（seed 0），BM25 / TF-IDF = 按文本相似度检索训练集样例。
 - `†` = 该次运行有样本没拿到合法预测，分数只算答出的部分，不参评粗体。「—」= 没跑过。

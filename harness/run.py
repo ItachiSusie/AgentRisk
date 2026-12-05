@@ -17,7 +17,7 @@
 --split dev scores the 143 dev examples as a held-out check. Dev is never
     tuning data, so the printed report has aggregate numbers only. Following the
     AgentRisk repository rule that every run is kept, a dev run is saved like a
-    cv run (the original AgentRiskUpdate harness saved nothing for dev). Model
+    cv run (earlier versions of the harness saved nothing for dev). Model
     calls are cached outside the project folder (llm.DEV_CACHE), so that one
     refused or failed example can be retried (--retry-refused) without asking
     for all 143 again. --write-submission also saves the Codabench upload

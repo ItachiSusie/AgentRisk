@@ -1,6 +1,6 @@
 # Results
 
-目录结构：`results/<模型>/<task>/<实验名>/<run_id>/`（多任务联合预测的 `<task>` 是 `multitask`），`run_id` 是运行开始时的时间戳 `YYYYMMDD-HHMMSS`。每次运行一个独立目录，不覆盖旧结果。下面「实验名」一表是最早的多任务命名；单任务和合并进来的 harness 的命名见文末两节。
+目录结构：`results/<模型>/<task>/<实验名>/<run_id>/`（多任务联合预测的 `<task>` 是 `multitask`），`run_id` 是运行开始时的时间戳 `YYYYMMDD-HHMMSS`。每次运行一个独立目录，不覆盖旧结果。下面「实验名」一表是最早的多任务命名；单任务和 harness 的命名见文末两节。
 
 模型目录（`results/` 的第一级）：
 
@@ -67,9 +67,9 @@
 - `_smoke/` 是本地试跑结果（如用 train 前几条检查 API），不提交。
 - `predictions.jsonl` 是本地结果格式，不是已确认的比赛提交格式。
 
-## 合并进来的 harness 的运行（AgentRiskUpdate）
+## harness 的运行
 
-`harness/` 的运行（包括从 AgentRiskUpdate 导入的 60 个：第二版包 39 个，含 4 个反馈文本运行；第三版包新增 21 个 dev 运行）也放在 `results/<模型>/<task>/<实验名>/<run_id>/`。
+`harness/` 的运行（包括导入的 60 个：39 个 train-CV 等运行，含 4 个反馈文本运行；21 个 dev 运行）也放在 `results/<模型>/<task>/<实验名>/<run_id>/`。
 实验名 = `<strategy>-<lineage>-v<N>[-<split>][-<附加项>]`：
 
 | 段 | 取值 | 例 |
@@ -85,8 +85,8 @@ Task 3 的反馈文本运行另起一类名字：`feedback-v<N>-on-<facts prompt
 
 | 文件 | 内容 |
 | --- | --- |
-| `origin.json` | 原 run 名、原路径、起止时间（2026 年，UTC-5）和时间的出处（`runs/TIMELINE.md` 或 `docs/dev_results.md` 的原行）。时间以这里为准。`package_version` 说明来自第几版包（见 `docs/merge-agentriskupdate/source/VERSIONS.md`）；dev 运行另有 `reported_score`，即 `docs/dev_results.md` 的四位小数，`tests/test_merged_runs.py` 核对它等于 `src/evaluate.py` 的复算 |
-| `report.json` / `report.txt` | harness 自己的报告（官方指标、混淆矩阵、错例）；`metrics.json` 由 `src/evaluate.py` 复算，与 `report.json` 一致（`tests/test_merged_runs.py`） |
+| `origin.json` | 原 run 名、原路径、起止时间（2026 年，UTC-5）和时间的出处（`runs/TIMELINE.md` 或 `docs/dev_results.md` 的原行）。时间以这里为准。`package_version` 说明来自第几版包；dev 运行另有 `reported_score`，即 [`docs/dev_results.md`](../docs/dev_results.md) 的四位小数，`tests/test_imported_runs.py` 核对它等于 `src/evaluate.py` 的复算 |
+| `report.json` / `report.txt` | harness 自己的报告（官方指标、混淆矩阵、错例）；`metrics.json` 由 `src/evaluate.py` 复算，与 `report.json` 一致（`tests/test_imported_runs.py`） |
 | `feedback.jsonl` | 仅反馈文本运行：每例的反馈和评审分 |
 
 导入运行没有 `raw_responses.jsonl`（原包的模型回复缓存没有带过来），所以 `metrics.json` 的 `tokens` 是 `null`；逐例明细 `details.jsonl` 在 `.gitignore` 里，不入库。

@@ -121,7 +121,7 @@ merge-boundary:
 regress:
 	$(PY) src/regress.py compare $(BASE) $(NEW)
 
-# ---- merged harness (docs/merge-agentriskupdate/; outputs under results/<model>/<task>/) --------
+# ---- harness/ (outputs under results/<model>/<task>/) --------
 # Claude models go through the logged-in `claude` CLI; "vendor/name" models through OpenRouter.
 CV_PREDICTOR ?= rubric
 CV_PROMPT    ?= rubric_v2

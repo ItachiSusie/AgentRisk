@@ -4,7 +4,7 @@
                                                  # and checks data/task3/dev_intervention_labels.jsonl
 
 The organisers publish no intervention labels. Their development reference is the policy applied to the
-Subtask 1/2a/2b annotations: the dev file below (made in AgentRiskUpdate) scored Macro-F1 1.0 on Codabench.
+Subtask 1/2a/2b annotations: the dev file below (provided by a teammate) scored Macro-F1 1.0 on Codabench.
 This script is an independent implementation of that rule matching (it reads only the policy JSON, not
 harness/policy.py), so it doubles as a check of the dev file: it exits with an error if any dev label differs.
 

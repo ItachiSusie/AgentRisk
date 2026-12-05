@@ -1,14 +1,14 @@
-"""One-off import of the AgentRiskUpdate package into results/ (kept as the record of how these results got here).
+"""One-off import of a teammate's harness runs into results/ (kept as the record of how these results got here).
 
-    python src/import_agentriskupdate.py [--source /Users/CS/AgentRisk/AgentRiskUpdate-v3] [--dry-run]
-    python src/import_agentriskupdate.py --only dev-v3      # the 21 dev runs added in package v3 (incremental)
+    python src/import_runs.py [--source /Users/CS/AgentRisk/AgentRiskUpdate-v3] [--dry-run]
+    python src/import_runs.py --only dev-v3      # the 21 dev runs added in package v3 (incremental)
 
-Package versions (docs/merge-agentriskupdate/source/VERSIONS.md):
-  v2  /Users/CS/AgentRisk/AgentRiskUpdate-v2  merges A-E imported everything from it (39 runs, 4 of them feedback runs, + 2 analysis folders)
+Package versions:
+  v2  /Users/CS/AgentRisk/AgentRiskUpdate-v2  the first import took everything from it (39 runs, 4 of them feedback runs, + 2 analysis folders)
   v3  /Users/CS/AgentRisk/AgentRiskUpdate-v3  v2 plus 21 dev submissions and a rewritten docs/dev_results.md;
       the v2 files are unchanged in v3, so a full import from v3 gives the same 39 runs
 
-Plan: docs/merge-agentriskupdate/00-plan.md, section 3. For every run it
+For every run it
 
   1. copies the original files verbatim (predictions.jsonl, report.json, report.txt; feedback.jsonl for
      the feedback runs; predictions.jsonl extracted from the dev submission ZIPs);
@@ -35,7 +35,7 @@ from harness.data import RESULTS, experiment_name, load_train, prompt_file, run_
 from predictors.rubric import EXAMPLE_IDS  # noqa: E402
 
 DEFAULT_SOURCE = Path("/Users/CS/AgentRisk/AgentRiskUpdate-v3")
-RENAMED = {"zero_shot_v0": "direct_v0"}  # prompt files renamed on import (plan section 4.1)
+RENAMED = {"zero_shot_v0": "direct_v0"}  # prompt files renamed on import
 TASK_OF = {"zero_shot": "1", "rubric": "1", "retrieval": "1", "external": "1",
            "domains": "2a", "drivers": "2b", "intervention": "3"}
 METRIC_OF = {"1": ("task1_mae", "mae"), "2a": ("task2a_mean_jaccard", "mean_jaccard"),
@@ -44,7 +44,7 @@ PACKAGE = "AgentRiskUpdate (teammate package, received 2026-12-03, replaced by t
 PACKAGE_V2_PATH = "/Users/CS/AgentRisk/AgentRiskUpdate-v2"
 PACKAGE_V3 = ("AgentRiskUpdate v3 (/Users/CS/AgentRisk/AgentRiskUpdate-v3, copied from ~/Downloads/AgentRisk 2, "
               "2026-12-04); submission rebuilt from the dev call cache, the model was not called again")
-DEV_RESULTS_V3 = ROOT / "docs" / "merge-agentriskupdate" / "source" / "v3" / "dev_results.md"
+DEV_RESULTS_V3 = ROOT / "docs" / "dev_results.md"
 BM25_TOP20 = "data/fewshot/bm25_dev_top20.json"  # its first 10 per example equal bm25_dev_top10.json
 TASK1_DEV_GATE = "claude-opus-4-8/task1/zero-shot-rubric-v2-samples5/20261202-012600"
 DEEPSEEK = "deepseek/deepseek-v4.1-flash-1017@DeepInfra"
@@ -78,7 +78,7 @@ DEV_SCORES = {"dev_rubric_v2_opus-4-8_s5.zip": 0.1678, "dev_domains_v1_opus-4-8_
               "dev_drivers_v2tf_opus-4-8.zip": 0.8322, "dev_drivers_v2bm25_opus-4-8.zip": 0.8357,
               "dev_intervention_facts_v1_opus-4-8.zip": 0.8883}
 
-# Package v3: 21 more dev submissions (docs/merge-agentriskupdate/source/v3/dev_results.md). time_source is the
+# Package v3: 21 more dev submissions (docs/dev_results.md). time_source is the
 # file's row, looked up by the submission name. "score" is the four-decimal score of that row.
 _SAME = "the row says 同上: same time range as the row above it ({})"
 _BM25_T1 = ("neighbours: the first k of {} (BM25 over the trajectory, see data/README.md). Reproduce with "

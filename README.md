@@ -76,7 +76,7 @@
 | 目录       | 内容                                                                         |
 | ---------- | ---------------------------------------------------------------------------- |
 | `src/`     | 代码：下载数据、推理、评测、生成报告                                         |
-| `harness/`、`predictors/` | 从 AgentRiskUpdate 合并的运行框架：Claude / OpenRouter 调用、train-CV 5 折、检索、gate、Task 3。见下文「合并的 harness」 |
+| `harness/`、`predictors/` | 第二套运行框架：Claude / OpenRouter 调用、train-CV 5 折、检索、gate、Task 3。见下文「harness」 |
 | `tests/`   | 离线测试，不调用模型：`.venv/bin/python -m unittest discover tests`             |
 | `prompts/` | prompt 文件，每个版本一个文件，如 `zero_shot_v1.txt`；`few_shot_v1.json` 是 few-shot 的消息拼装规范 |
 | `data/`    | 数据说明和 `MANIFEST.json`（固定的数据版本）；原始数据在 `data/raw/`，不提交。另有官方 kit `data/official/`、Task 3 policy `data/policies/` 与参考标签 `data/task3/`、5 折切分 `data/splits/train_cv5_folds.json`，见 [data/README.md](data/README.md) |
@@ -147,9 +147,9 @@ make merge                             # 合并成 prompts/patches/v2/ + CHANGEL
 make dev-final                         # 最终测试，只跑一次
 ```
 
-### 合并的 harness（AgentRiskUpdate，train-CV 5 折）
+### harness（train-CV 5 折）
 
-合并方案、迁移映射和核对见 [docs/merge-agentriskupdate/00-plan.md](docs/merge-agentriskupdate/00-plan.md)；每一版 prompt 怎么改的、结果在哪个目录，见 [prompt 历史索引](docs/merge-agentriskupdate/prompt-history.md)，原始版本记录在 [prompts/single/CHANGELOG-agentriskupdate.md](prompts/single/CHANGELOG-agentriskupdate.md)。
+每一版 prompt 怎么改的、结果如何，见 [prompts/single/CHANGELOG-harness.md](prompts/single/CHANGELOG-harness.md)；dev 运行的时间和分数见 [docs/dev_results.md](docs/dev_results.md)。
 
 这套框架的调参只在 train-CV（训练集 5 折交叉验证，cross-validation）上做：568 条每条都有一次折外预测，0–1 折看错例，2–4 折用 gate（配对检验，判断改动是否保留）。dev 只做留出检查。各 task 目前最好的配置（按 train-CV 选，不看 dev）：
 
@@ -171,7 +171,7 @@ make cv-best                                           # 四个 task 的最优�
 .venv/bin/python src/paired_bootstrap.py <基准 run 目录> <候选 run 目录>   # dev 和 train-CV 运行都能比
 ```
 
-原包的模型回复缓存（`cache/`）和逐例明细（`details.jsonl`）都没有带过来：`cv-best` 会真的调用模型；`harness.gate` 不能直接比较导入的运行，比较它们用 `src/paired_bootstrap.py`（只读 `predictions.jsonl`）。导入运行在原包里的 run 名记在各目录的 `origin.json`，harness 的命令也接受原 run 名。
+导入的运行没有模型回复缓存（`cache/`）和逐例明细（`details.jsonl`）：`cv-best` 会真的调用模型；`harness.gate` 不能直接比较导入的运行，比较它们用 `src/paired_bootstrap.py`（只读 `predictions.jsonl`）。导入运行的原 run 名记在各目录的 `origin.json`，harness 的命令也接受原 run 名。
 
 ### 协作约定
 
@@ -270,7 +270,7 @@ Task 2a 正收益（四项方向一致，一项显著），Task 2b 在 train_val
 `reasoning_fault` 分布能预判方向（`wrong_rule` 高→有机会，`misread/missed_evidence` 高→无效），
 但 train_val 只能排除有害规则、不能确认收益幅度。
 
-dev 使用次数（截至 2026-11-04）：多任务 27 + 单任务 60 = **87**。之后的累计次数由 `src/make_summary.py` 自动统计，见 [results/SUMMARY.md](results/SUMMARY.md) 末节「dev 使用次数」（2026-12-04：本仓库 274 次完整运行，AgentRiskUpdate 21 次）。表里所有最优值都是选择后的乐观上界，
+dev 使用次数（截至 2026-11-04）：多任务 27 + 单任务 60 = **87**。之后的累计次数由 `src/make_summary.py` 自动统计，见 [results/SUMMARY.md](results/SUMMARY.md) 末节「dev 使用次数」（2026-12-04：本仓库 274 次完整运行，导入的 dev 运行 21 次）。表里所有最优值都是选择后的乐观上界，
 不是泛化成绩，真正的泛化成绩看官方隐藏测试集。
 
 ### 当前状态

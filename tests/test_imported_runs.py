@@ -1,9 +1,9 @@
-"""Offline checks for the runs and code merged from AgentRiskUpdate (docs/merge-agentriskupdate/); no model call.
+"""Offline checks for the imported runs and the harness; no model call.
 
-- every imported run with a report.json: src/evaluate.py on its predictions gives the score the package reported;
+- every imported run with a report.json: src/evaluate.py on its predictions gives the score the source reported;
 - every imported dev run: src/evaluate.py, rounded to four decimals, gives the score docs/dev_results.md reports
   (origin.json "reported_score");
-- the harness names its result folders by the rules of plan section 4.2.
+- the harness names its result folders by the rules in results/README.md.
 
 The first check needs data/raw/ (not committed; `python src/download_data.py`) and is skipped without it.
 """
