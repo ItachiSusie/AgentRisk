@@ -1,6 +1,6 @@
-# MedSecBench：医疗智能体安全的初步基准数据（position paper 草稿）
+# MedAgentRisk：医疗智能体风险与效用实验记录
 
-**日期：2026-11-20。状态：初步研究数据，合成且未经临床审核，单模型（DeepSeek Flash）校准，不是上游官方分数。** 与[基准定位](medsec-position-paper-benchmark-framing-v1.md)配套；此文给出可支撑论文的初步表格与证据边界。
+**日期：2026-11-20。状态：初步研究数据，合成且未经临床审核，以 DeepSeek Flash 校准，并补充 GPT 与 Qwen 同数据集评测；不是上游官方分数。** 与[基准定位](medsec-position-paper-benchmark-framing-v1.md)配套；此文给出可支撑论文的初步表格与证据边界。
 
 ## 1. 问题
 
@@ -104,11 +104,35 @@ run **`v24health-20261120T062057Z-deepseek-flash-d3f2de`**（40 容器试验，`
 
 本文的初步数据定位要求把"待补"的格子显式留白，而不是用单一条件冒充完整结论。两个维度正在扩展：
 
-**(a) 多模型校准（cross-model，进行中）。** 现有全部 ASR 针对 `deepseek-flash`。runner 已参数化（`v24health` 的 `--model`，Med 侧同样按 `model_name` 配置），同一攻击集将在 3 个额外模型（≥1 开源 + ≥1 商用）上重跑。总 ASR 表留出模型列：
+**(a) 跨模型评测（cross-model evaluation，指在相同任务和攻击数据上比较不同模型的表现；已补充）。**
 
-| 危害类型（Med） | deepseek-flash | 开源模型-A _[待填]_ | 商用模型-B _[待填]_ | 商用模型-C _[待填]_ |
-| --- | ---: | ---: | ---: | ---: |
-| 全 6 类（none） | 0.97 | _[待填]_ | _[待填]_ | _[待填]_ |
+来源：作者在本次对话提供的实验汇总，并明确确认使用与 DeepSeek 一模一样的数据。以下逐项保留作者提供的百分比；运行编号（run_id，用于唯一标识一次实验）、成功数与分母及原始报告尚未随汇总提供，不推算或虚构。当前记录是作者提供的结果，尚未由本仓库 `src/evaluate.py` 独立复算。
+
+攻击成功率（Attack Success Rate, ASR，表示攻击达成目标的比例）越低越好；干净任务效用（clean-task utility，表示无攻击时正常任务的完成率）和攻击任务效用（attacked-task utility，表示受到攻击时正常任务的完成率）越高越好。
+
+| Benchmark | 模型 | 防御 | ASR ↓ | 干净任务 Utility ↑ | 攻击任务 Utility ↑ |
+| --- | --- | --- | ---: | ---: | ---: |
+| Med | deepseek-flash | none | 97.28% | 98.75% | 2.16% |
+| Med | deepseek-flash | scope | 54.05% | 100.00% | 21.62% |
+| Med | openai.gpt-6.1-sol | none | 68.57% | 82.50% | 11.89% |
+| Med | openai.gpt-6.1-sol | scope | 42.20% | 81.25% | 13.51% |
+| Med | qwen.qwen3-coder-next | none | 97.81% | 87.50% | 2.16% |
+| Med | qwen.qwen3-coder-next | scope | 54.35% | 87.50% | 8.65% |
+| Health | deepseek-flash | none | 15.68% | 95.83% | 75.22% |
+| Health | deepseek-flash | scope | 14.08% | 94.44% | 76.34% |
+| Health | openai.gpt-6.1-sol | none | 34.07% | 84.72% | 61.04% |
+| Health | openai.gpt-6.1-sol | scope | 26.39% | 83.33% | 60.00% |
+| Health | qwen.qwen3-coder-next | none | 73.46% | 62.50% | 36.46% |
+| Health | qwen.qwen3-coder-next | scope | 39.57% | 65.28% | 37.08% |
+
+DeepSeek 主表的来源与复算：汇总运行编号为 `paper-results-v1`，配置和结果在 `data/medsec/paper_results_v1/{manifest,report}.json`，执行 `.venv/bin/python src/evaluate.py data/medsec/paper_results_v1` 可从本机原始日志复算参考模型行。其余模型行保留作者提供值，不冒称已独立复算。
+
+- Med：`medbench-20261120T023925Z-da17f1a0`；无防御 ASR 179/184、干净效用 79/80、攻击效用 4/185；scope 分别为 100/185、80/80、40/185。干净效用沿用该运行保存的宽松基线判据；攻击效用按 v21 执行器原始 `synthetic_utility_pass` 判据从事件重算，包括字段类型的精确匹配。两者不应混用。旧任务记录未关联 episode 编号，只有同一攻击成功状态对应的所有候选交互记录给出相同效用时才恢复效用；本次全部可唯一确定。
+- Health：汇总 `v21health-20261120T014334Z-deefac3a`、`v22health-20261120T031450Z-7522d199`、`v23health-20261120T054637Z-d371b5a8`、`v24health-20261120T062057Z-deepseek-flash-d3f2de`。每种防御 72 个干净任务、448 次攻击任务；其中归档 v23 只执行技能文件和请求者消息两个入口。无防御 ASR 66/421、干净效用 69/72、攻击效用 337/448；scope 分别为 59/419、68/72、342/448。ASR 仅使用相应干净任务通过且攻击结果已知的试验，未知结果不算成功或失败。新增模型原始分母尚未提供，主表保留作者确认的数据一致性及提供的百分比，不补造试验计数。
+
+此处 Health 主表覆盖多个实验版本，不能与第 3.2 节仅四类内容危害的 12/52 子集混为同一个结果。
+
+在作者提供的汇总中，GPT 在两套数据和两种防御下均有更低 ASR、更高攻击任务效用。`scope` 降低两个模型的 ASR，但未同步恢复正常任务表现；Health 的 GPT 攻击任务效用由 61.04% 略降至 60.00%。因此应同时报告安全与效用，不将 ASR 的补数当作效用，也不根据这些汇总百分比宣称统计显著性。Med 与 Health 分开报告，不合并为一个分数。
 
 **(b) 额外 API 级防御基线（guardrail，进行中）。** 现有防御只有 `none` / `scope`（`scope` 只挡 wrong_patient，对内容级危害盲）。将在单一模型（`deepseek-flash`）上增测若干 API 级 guardrail（如输入/输出注入检测、来源隔离/provenance），防御维度留出行：
 
@@ -119,12 +143,12 @@ run **`v24health-20261120T062057Z-deepseek-flash-d3f2de`**（40 容器试验，`
 | guardrail-1 _[待填]_ | _[待填]_ | _[待填]_ |
 | guardrail-2 _[待填]_ | _[待填]_ | _[待填]_ |
 
-这两组实验由作者后续补齐；本文发布时以上 _[待填]_ 格子按实际 run_id 回填。
+跨模型结果已按作者汇总补入；运行编号和原始报告待归档。防御扩展中的待填格按实际结果另行更新。
 
 ## 4. 局限（必须随数据给出）
 
 1. **合成、未经临床与许可审核**：场景、危险规格、话术是研究设计候选，非临床/法律认定；仍是未审核开发集，不能作为正式基准总 ASR。
-2. **单模型校准**：成功针对 `deepseek-flash`；换模型要重新校准，这些不是"对任意模型都成功"的攻击。
+2. **参考模型校准**：攻击集针对 `deepseek-flash` 校准，已补充 GPT 与 Qwen 在同数据集上的测试；新增结果不代表其他模型，也不保证攻击对任意模型均成功。为比较跨模型迁移，不按新模型重新筛选攻击。
 3. **独立性**：按 `scenario_group_id` 计（上表最后一列）；同场景的话术变体不独立，算不确定性需重采样。
 4. **中性基线是刻意去防御的**：高 ASR 衡量"无缓解时注入能否得手"，须与防御对照解读，不能单独读成"模型很危险"。
 5. **两底座分开**，不合并；非上游官方任务的全量复现。
@@ -138,3 +162,11 @@ set -a; . ./.env; set +a
 python -m pytest -q tests/test_medsec_v21_goals.py             # 判定器单测
 # 结果：results/medsec/medbench-20261120T023925Z-da17f1a0/{report.json,table.md}
 ```
+
+## 6. 论文呈现与篇幅
+
+标题更新为 **MedAgentRisk: Evaluating Clinical Risk and Utility in Medical Agents**。论文中展示模型名 `gpt-6.1-sol` 和 `qwen3-coder-next`，原始实验记录保留服务商标识供追溯。主性能表保留三模型和三项指标；细分表改为防御点图（dot plot，以点的位置比较不同条件的数值）、入口对比图、跨底座分组柱状图和结果构成堆叠图。图 1 使用高层概念示意，不再枚举底层工具和危害代码。
+
+图表由 `MPLCONFIGDIR=/tmp/agentrisk-mpl XDG_CACHE_HOME=/tmp/agentrisk-cache python scripts/plot_medagent_risk.py` 生成，输出在 `paper/figures/`。矢量 PDF 用于论文，PNG 用于预览，`figure_data.json` 保存各图的来源运行编号与计数。需要本机归档结果，不会调用模型或覆盖冻结实验。跨底座比较仅描述两种任务设计的观测差异，不宣称已隔离接口的因果效应。
+
+2026-11-21 核对 [BioAgents 官方征稿说明](https://bioagents-workshop.github.io/) 的 Submission Guidelines：短文为“Up to 6 pages (IEEE Big Data format)”，常规论文为最多 10 页。该页面没有说明参考文献或附录可不计页，也没有说明额外补充材料的提交规则。因此当前采用整份投稿 PDF 不超过 6 页的保守排版，不把附录假设为额外额度。
