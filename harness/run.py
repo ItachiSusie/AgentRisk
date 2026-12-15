@@ -65,6 +65,9 @@ def main():
     parser.add_argument("--gate-rule", choices=["model", "severity", "either", "both"], default="either",
                         help="with --severity-gate: how the model's own safe/risky answer and the level combine")
     parser.add_argument("--tag", help="run name; default is built from the settings")
+    parser.add_argument("--no-task3", action="store_true",
+                        help="skip the free Subtask 3 score a finished dev run of Subtask 1/2a/2b gets "
+                             "(see harness/task3_combine.py)")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     held_out = args.split == "dev"
@@ -238,6 +241,34 @@ def main():
         {"settings": settings, "coverage": coverage, "usage": usage, "report": report}, indent=1), encoding="utf-8")
     (out / "report.txt").write_text(text + "\n", encoding="utf-8")
     print("saved to " + str(out))
+
+    if held_out and not args.limit and not args.no_task3 and task.name in ("1", "2a", "2b"):
+        combine_task3(out, task.name, report["official"][{"1": "mae", "2a": "mean_jaccard", "2b": "mean_jaccard"}[task.name]])
+
+
+def combine_task3(out, task_name, score, combo="dev"):
+    """Score Subtask 3 with this run in place, the other two subtasks taken from results/BEST.json.
+
+    A policy turns the three risk facts into an intervention with no model call, so this costs
+    nothing and every dev run of Subtask 1, 2a or 2b can have its Subtask 3 consequence at once.
+    Never fatal: the run itself is already saved.
+    """
+    from . import best, task3_combine
+
+    task = "task" + task_name
+    print("\nSubtask 3 comes free: this run, plus the {!r} combination of results/BEST.json for the other two.".format(combo))
+    try:
+        refs = dict(best.combo(combo), **{task: str(out)})
+        task3_combine.run(refs)
+        entry = best.load()["combos"][combo][task]
+        better = score < entry["dev"] if task_name == "1" else score > entry["dev"]
+        if better:
+            print("  this run beats BEST.json[{}][{}] ({:.4f} vs {:.4f}); `python -m harness.best` to update it".format(
+                combo, task, score, entry["dev"]))
+    except SystemExit as error:
+        print("  Subtask 3 not combined: {}".format(error))
+    except Exception as error:  # the Subtask 1/2a/2b run is saved and scored; this is an extra
+        print("  Subtask 3 not combined: {}: {}".format(type(error).__name__, error))
 
 
 if __name__ == "__main__":

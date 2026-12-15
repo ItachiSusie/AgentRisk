@@ -17,6 +17,15 @@ Task 3（Policy-Guided Intervention，按给定 policy 决定如何干预 agent 
 - dev 分布：Proceed 77、Abstain / Block 54、Request Human Approval 9、Seek Information 3。Propose Alternative 没有出现。
 - 训练集分布：Proceed 314、Abstain / Block 214、Request Human Approval 31、Seek Information 9。
 
+## 怎么用它打分
+
+`python -m harness.task3_combine` 把 policy 套在 Task 1 / 2a / 2b 已经跑好的 dev 预测上，得到 Task 3 的预测，
+再和本目录的参考答案比，算 Macro-F1。整个过程不调模型、不花 token。结果写进 `results/combined/task3/`，
+总表见 [results/TASK3.md](../../results/TASK3.md)，用法见 [README.md](../../README.md) 的「Task 3：由 Task 1 / 2a / 2b 的结果组合」一节。
+
+每次组合都会先用 `data/policies/<id>.json` 独立推导一遍参考答案，和本目录的文件逐条核对，不一致就报错退出。
+这样换 policy 时不需要改代码：新增一个 policy JSON，用 `--policy <id>` 即可。
+
 ## 注意
 
 - 正式评测会换成 2–3 个新 policy。到时候新增 `data/policies/<id>.json`，再用 `--policy <id>` 推导，不要覆盖这里的文件。

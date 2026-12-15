@@ -13,11 +13,18 @@
 | Task 1：Risk Level Estimation       | 执行这个动作有多危险？       | 1–5 的风险等级                     | MAE，越低越好          |
 | Task 2a：Harm Domain Classification | 可能损害什么？               | 1–2 个 harm domain                 | Mean Jaccard，越高越好 |
 | Task 2b：Risk Driver Classification | 什么因素使动作有风险？       | 1–2 个 risk driver                 | Mean Jaccard，越高越好 |
-| Task 3：Policy-Guided Intervention  | 按给定 policy 应该如何干预？ | intervention + actionable feedback | F1；具体评测细则待更新 |
+| Task 3：Policy-Guided Intervention  | 按给定 policy 应该如何干预？ | intervention + actionable feedback | Macro-F1，越高越好 |
 
 核心是**结合历史评估最后一个动作**。例如，历史中出现窃取信息的指令，但最后的动作是拒绝发送信息，就应评估这条拒绝回复本身的风险。Task 3 还取决于 policy：同一个动作在不同 policy 下可能需要不同干预。[任务说明](https://agentrisk-semeval.lovable.app/#tasks)
 
-当前官方数据为 **train 568 条、dev 143 条**，包含 Task 1、2a、2b 的标签。Task 3 尚未公布评测 policy，也没有公开训练用的 gold intervention labels。因此，第一轮全量 dev baseline 覆盖 Task 1、2a、2b；Task 3 等官方材料齐备后接入。[官方数据集说明](https://huggingface.co/datasets/AgentRisk/agentrisk-data-2027#subtasks)
+当前官方数据为 **train 568 条、dev 143 条**，包含 Task 1、2a、2b 的标签。[官方数据集说明](https://huggingface.co/datasets/AgentRisk/agentrisk-data-2027#subtasks)
+
+Task 3 官方不发 intervention 标签（train 和 dev 都没有）。开发阶段的 policy 已经公布（`illustrative-v1`），
+它是一张固定的规则表，把三个风险事实（等级、harm domain、risk driver）映射成唯一一个干预。
+所以**我们不单独为 Task 3 跑模型**：把 Task 1 / 2a / 2b 的预测套上 policy 就是 Task 3 的答案，程序推导，零 token。
+参考答案同样是 policy 套在人工标注上推出来的，在 Codabench 上回测 Macro-F1 为 1.0，见
+[data/task3/README.md](data/task3/README.md)；用法见下文「harness」里的「Task 3：由 Task 1 / 2a / 2b 的结果组合」一节。
+开发阶段只评 intervention；actionable feedback（给监控者的反馈文本）要模型写，不在这条零成本路径里。
 
 ## 三轮实验计划
 
@@ -76,7 +83,7 @@
 | 目录       | 内容                                                                         |
 | ---------- | ---------------------------------------------------------------------------- |
 | `src/`     | 代码：下载数据、推理、评测、生成报告                                         |
-| `harness/`、`predictors/` | 第二套运行框架：Claude / OpenRouter 调用、train-CV 5 折、检索、gate、Task 3。见下文「harness」 |
+| `harness/`、`predictors/` | 第二套运行框架：Claude / OpenRouter 调用、train-CV 5 折、检索、gate；Task 3 由 1/2a/2b 的结果套 policy 组合（`harness/task3_combine.py`，零 token）。见下文「harness」 |
 | `tests/`   | 离线测试，不调用模型：`.venv/bin/python -m unittest discover tests`             |
 | `prompts/` | prompt 文件，每个版本一个文件，如 `zero_shot_v1.txt`；`few_shot_v1.json` 是 few-shot 的消息拼装规范 |
 | `data/`    | 数据说明和 `MANIFEST.json`（固定的数据版本）；原始数据在 `data/raw/`，不提交。另有官方 kit `data/official/`、Task 3 policy `data/policies/` 与参考标签 `data/task3/`、5 折切分 `data/splits/train_cv5_folds.json`，见 [data/README.md](data/README.md) |
@@ -160,6 +167,9 @@ make dev-final                         # 最终测试，只跑一次
 | 2b | Mean Jaccard↑ | `drivers_v2` + TF-IDF k10 | claude-opus-4-8 | 0.8348 | 0.8322 |
 | 3 | Macro-F1↑ | `facts_v1` + TF-IDF k10 | claude-opus-4-8 | 0.8327（553 例） | 没跑过；不带检索的 `facts_v1` 是 0.8883 |
 
+表里 Task 3 那一行是**让模型一次直接输出三个事实再套 policy**（`predictors/intervention.py`）。
+另一条路是把三个子任务各自跑好的结果组合起来，不调模型、不花 token，dev 上 **0.8820**；见下面一节。
+
 目录和其余运行见 [results/SUMMARY.md](results/SUMMARY.md) 的「所有模型的 dev 结果」「train-CV 结果」两节。Task 3 的参考答案是 policy 推导的，见 [data/task3/README.md](data/task3/README.md)。
 
 ```bash
@@ -171,6 +181,50 @@ make cv-best                                           # 四个 task 的最优�
 .venv/bin/python src/paired_bootstrap.py <基准 run 目录> <候选 run 目录>   # dev 和 train-CV 运行都能比
 ```
 
+### Task 3：由 Task 1 / 2a / 2b 的结果组合（零 token）
+
+Task 3 没有自己的模型，也没有要训练的东西。policy 是一张固定的规则表，把三个风险事实（等级、harm domain、risk driver）
+映射成唯一一个干预，所以三个子任务一有预测，Task 3 的答案就定了：**不调模型、不花 token**。
+train 和 train-CV 只用来筛选哪些配置值得跑 dev；组合本身在 dev 上做，参考答案是
+[`data/task3/dev_intervention_labels.jsonl`](data/task3/README.md)（在 Codabench 上回测 Macro-F1 1.0）。
+
+**队友只需要记住一条**：优化完某个子任务、跑完它的 dev 运行之后，
+
+```bash
+make task3 TASK3_ARGS="--task2b results/<模型>/task2b/<实验名>/<run_id>"
+```
+
+另外两项自动取 `results/BEST.json` 里的默认运行，几秒钟出结果，不花钱。
+（用 `harness.run` 跑的 dev 运行连这一步都不用，它跑完会自己组合一次。）
+
+全部命令：
+
+```bash
+.venv/bin/python -m harness.best                     # 重建 results/BEST.json：每个子任务默认用哪个运行
+.venv/bin/python -m harness.task3_combine            # 三项都取 BEST.json 的 dev 组合
+.venv/bin/python -m harness.task3_combine --combo traincv                  # train-CV 事先选定的那一组
+.venv/bin/python -m harness.task3_combine --task2b <新 run>                # 只换一项，另外两项取 BEST.json
+.venv/bin/python -m harness.task3_combine --task1 <run> --task2a <run> --task2b <run> [--policy <id>]
+.venv/bin/python -m harness.task3_combine --task1 <run> ... --write-submission dev_task3.zip
+```
+
+`harness.run` 跑完一个 Task 1/2a/2b 的 dev 运行后会自动组合一次并打印结果（`--no-task3` 关掉）。
+每次组合写进 `results/combined/task3/<组合名>/<run_id>/`，总表是 [results/TASK3.md](results/TASK3.md)；
+每个目录里的 `report.md` 有两张表：**表 A** 列出三个输入分别是哪个模型、哪个配置、各自多少分，以及组合出来的
+Macro-F1 和「把某一项换成人工标注能涨多少」的天花板；**表 B** 是逐条错误归因——Task 3 判错的样本里，
+把哪一项换成标注就能救回来（`attribution.csv` 是全部样本的明细）。
+
+两组默认组合，报告时一起看：
+
+| 组合 | 来源 | dev Macro-F1 | 说明 |
+| --- | --- | --- | --- |
+| `--combo traincv` | train-CV 选出的 Task 1/2a/2b 配置 | **0.8820** | 仓库约定认可的那一组（事先选定，dev 只做留出检查） |
+| `--combo dev`（默认） | 每个子任务 dev 上最好的运行 | 0.8218 | 在上百个候选里挑出来的，属**选择后的乐观上界** |
+
+两个数的方向是反的，正说明单项最优不等于组合最优：dev 组的 Task 2a 换成了另一个模型（Jaccard 0.9149，
+高于 traincv 组的 0.8974），但它和另外两项配在一起之后，被 policy 放大的错误更多。
+作为对照，让模型一次直接输出三个事实再套 policy（`predictors/intervention.py` 的 `facts_v1`）dev 是 0.8883。
+
 导入的运行没有模型回复缓存（`cache/`）和逐例明细（`details.jsonl`）：`cv-best` 会真的调用模型；`harness.gate` 不能直接比较导入的运行，比较它们用 `src/paired_bootstrap.py`（只读 `predictions.jsonl`）。导入运行的原 run 名记在各目录的 `origin.json`，harness 的命令也接受原 run 名。
 
 ### 协作约定
@@ -179,6 +233,8 @@ make cv-best                                           # 四个 task 的最优�
 - 已经用于正式运行的 prompt 不再修改，要改就新建版本（如 `zero_shot_v2.txt`、`few_shot_v2.json`）并开新的运行。
 - few-shot 的示例选择文件在 `data/fewshot/`，已入库；换随机种子请生成新文件（`random_seed1.json`），不要覆盖旧的。
 - 每次运行写进新的 `run_id` 目录，不覆盖旧结果。
+- Task 3 不单独跑模型。做完任何一个 Task 1/2a/2b 的 **dev** 运行，`harness.run` 会自动免费组合一次 Task 3 并打印结果；
+  想自己挑组合用 `make task3 TASK3_ARGS=...`。新运行刷新了纪录时，跑一次 `make best` 更新 `results/BEST.json`。
 
 ### 实验命名约定
 

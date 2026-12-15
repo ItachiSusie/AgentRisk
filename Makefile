@@ -6,7 +6,7 @@ WORKLIST := $(RUN)/worklist.jsonl
 ANALYSIS := results/analysis/multitask/$(notdir $(RUN))
 LIMIT    ?=
 
-.PHONY: cv-run cv-best audit repair merge-boundary regress help validate splits baseline triage worklist analyze cluster merge compare dev-final \
+.PHONY: cv-run cv-best task3 best audit repair merge-boundary regress help validate splits baseline triage worklist analyze cluster merge compare dev-final \
 	single-prompts single-dev single-compare summary
 
 help:
@@ -36,6 +36,8 @@ help:
 	@echo 'merged harness (harness/, predictors/; train-CV = 5 frozen folds over train):'
 	@echo 'make cv-run CV_PREDICTOR=rubric CV_PROMPT=rubric_v2 CV_MODEL=claude-opus-4-8 [LIMIT=20] [CV_ARGS=...]'
 	@echo 'make cv-best   rerun the best train-CV configuration of each task (calls the models: no cache was imported)'
+	@echo 'make task3     Task 3 from finished Task 1/2a/2b dev runs: policy, no model call, no tokens'
+	@echo 'make best      rebuild results/BEST.json (which run each task contributes by default)'
 
 validate:
 	$(PY) -m compileall -q src
@@ -133,6 +135,18 @@ cv-run:
 		$(if $(LIMIT),--limit $(LIMIT),) $(CV_ARGS)
 
 # best train-CV configuration per task (results/SUMMARY.md, train-CV section)
+# Task 3 is derived, not predicted: the policy maps the three risk facts to one intervention, so a
+# finished Task 1/2a/2b dev run can be scored on Task 3 for free. TASK3_ARGS picks other runs, e.g.
+#   make task3 TASK3_ARGS="--task2b results/<model>/task2b/<experiment>/<run_id>"
+#   make task3 TASK3_ARGS="--combo traincv"
+TASK3_ARGS ?=
+
+task3:
+	$(PY) -m harness.task3_combine $(TASK3_ARGS)
+
+best:
+	$(PY) -m harness.best
+
 cv-best:
 	$(PY) -m harness.run --predictor rubric --prompt rubric_v2 --model claude-opus-4-8 --samples 5
 	$(PY) -m harness.run --predictor domains --prompt domains_v4@tfidf-k10 --model claude-opus-4-8
