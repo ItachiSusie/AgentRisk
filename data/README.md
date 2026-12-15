@@ -32,9 +32,9 @@ Task 3 (policy-guided intervention): the official kit has an illustrative policy
 
 Selection reads text only, never labels.
 
-## 从 AgentRiskUpdate 合并进来的数据
+## harness 用的数据
 
-合并方案见 [docs/merge-agentriskupdate/00-plan.md](../docs/merge-agentriskupdate/00-plan.md)。`raw/` 里的 train / dev 两边内容一致，没有重复存放。
+`harness/` 读的 train / dev 就是 `raw/` 里的文件，没有另存一份。
 
 | 位置 | 内容 |
 | --- | --- |

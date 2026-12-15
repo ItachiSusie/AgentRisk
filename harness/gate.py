@@ -119,7 +119,7 @@ def describe(stats):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("runs", nargs="*", help="BASE CANDIDATE: run folders (results/<model>/<task>/<experiment>/<run_id>) or original AgentRiskUpdate run names; each needs its details.jsonl")
+    parser.add_argument("runs", nargs="*", help="BASE CANDIDATE: run folders (results/<model>/<task>/<experiment>/<run_id>) or original run names (origin.json); each needs its details.jsonl")
     parser.add_argument("--noise", metavar="RUN", help="measure the noise floor from one multi-draw run")
     parser.add_argument("--min-improvement", type=float, default=0.01)
     args = parser.parse_args()

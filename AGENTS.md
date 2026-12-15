@@ -19,6 +19,6 @@
 - 密钥只放本地 `.env`，不提交。
 - 已用于正式运行的 prompt 不再修改，要改就新建版本号并开新 run。
 - 每次运行写进新的 `run_id` 目录，不覆盖旧结果。
-- 两套运行框架并存（`src/` 和从 AgentRiskUpdate 合并的 `harness/`）。结果统一写进 `results/<模型>/<task>/<实验名>/<run_id>/`，dev 运行也要落盘；实验名规则见 `docs/merge-agentriskupdate/00-plan.md` §4.2。
+- 两套运行框架并存（`src/` 和 `harness/`）。结果统一写进 `results/<模型>/<task>/<实验名>/<run_id>/`，dev 运行也要落盘；实验名规则见 `results/README.md` 的「harness 的运行」一节。
 - 导入运行的时间以目录里的 `origin.json` 为准（2026 年，UTC-5），不要读文件修改时间。
 - dev 分数和 train-CV（训练集 5 折交叉验证）分数不放在同一列比较。
