@@ -1,6 +1,6 @@
 # Results
 
-目录结构：`results/<模型>/<task>/<实验名>/<run_id>/`（多任务联合预测的 `<task>` 是 `multitask`），`run_id` 是运行开始时的时间戳 `YYYYMMDD-HHMMSS`。每次运行一个独立目录，不覆盖旧结果。下面「实验名」一表是最早的多任务命名；单任务和合并进来的 harness 的命名见文末两节。
+目录结构：`results/<模型>/<task>/<实验名>/<run_id>/`（多任务联合预测的 `<task>` 是 `multitask`），`run_id` 是运行开始时的时间戳 `YYYYMMDD-HHMMSS`。每次运行一个独立目录，不覆盖旧结果。下面「实验名」一表是最早的多任务命名；单任务和 harness 的命名见文末两节。
 
 模型目录（`results/` 的第一级）：
 
@@ -10,6 +10,7 @@
 | `codex-gpt-6.2-sol/` | `gpt-6.2-sol`，经 Codex CLI（`codex exec`） | `src/run_codex.py` |
 | `claude-opus-4-8/`、`claude-opus-5-5/`、`claude-haiku-5-5/` | Claude，经登录后的 `claude` CLI | `harness/` |
 | `deepseek-v4.1-flash-1017-openrouter/` | DeepSeek v4.1 flash，经 OpenRouter | `harness/` |
+| `combined/` | 不调用模型：Task 3 由 Task 1/2a/2b 的运行套 policy 推出来，来源可能跨模型 | `harness/task3_combine.py` |
 
 实验名：
 
@@ -67,9 +68,9 @@
 - `_smoke/` 是本地试跑结果（如用 train 前几条检查 API），不提交。
 - `predictions.jsonl` 是本地结果格式，不是已确认的比赛提交格式。
 
-## 合并进来的 harness 的运行（AgentRiskUpdate）
+## harness 的运行
 
-`harness/` 的运行（包括从 AgentRiskUpdate 导入的 60 个：第二版包 39 个，含 4 个反馈文本运行；第三版包新增 21 个 dev 运行）也放在 `results/<模型>/<task>/<实验名>/<run_id>/`。
+`harness/` 的运行（包括导入的 60 个：39 个 train-CV 等运行，含 4 个反馈文本运行；21 个 dev 运行）也放在 `results/<模型>/<task>/<实验名>/<run_id>/`。
 实验名 = `<strategy>-<lineage>-v<N>[-<split>][-<附加项>]`：
 
 | 段 | 取值 | 例 |
@@ -85,10 +86,36 @@ Task 3 的反馈文本运行另起一类名字：`feedback-v<N>-on-<facts prompt
 
 | 文件 | 内容 |
 | --- | --- |
-| `origin.json` | 原 run 名、原路径、起止时间（2026 年，UTC-5）和时间的出处（`runs/TIMELINE.md` 或 `docs/dev_results.md` 的原行）。时间以这里为准。`package_version` 说明来自第几版包（见 `docs/merge-agentriskupdate/source/VERSIONS.md`）；dev 运行另有 `reported_score`，即 `docs/dev_results.md` 的四位小数，`tests/test_merged_runs.py` 核对它等于 `src/evaluate.py` 的复算 |
-| `report.json` / `report.txt` | harness 自己的报告（官方指标、混淆矩阵、错例）；`metrics.json` 由 `src/evaluate.py` 复算，与 `report.json` 一致（`tests/test_merged_runs.py`） |
+| `origin.json` | 原 run 名、原路径、起止时间（2026 年，UTC-5）和时间的出处（`runs/TIMELINE.md` 或 `docs/dev_results.md` 的原行）。时间以这里为准。`package_version` 说明来自第几版包；dev 运行另有 `reported_score`，即 [`docs/dev_results.md`](../docs/dev_results.md) 的四位小数，`tests/test_imported_runs.py` 核对它等于 `src/evaluate.py` 的复算 |
+| `report.json` / `report.txt` | harness 自己的报告（官方指标、混淆矩阵、错例）；`metrics.json` 由 `src/evaluate.py` 复算，与 `report.json` 一致（`tests/test_imported_runs.py`） |
 | `feedback.jsonl` | 仅反馈文本运行：每例的反馈和评审分 |
 
 导入运行没有 `raw_responses.jsonl`（原包的模型回复缓存没有带过来），所以 `metrics.json` 的 `tokens` 是 `null`；逐例明细 `details.jsonl` 在 `.gitignore` 里，不入库。
 
 分析产物：`analysis/task1/fact-cards/`（事实卡片，抽取时间见其 `origin.json`）、`analysis/task1/review-3v4/undated/`（3 级与 4 级的人工复核材料，原包没有时间，所以放在 `undated/`）。
+
+## Task 3 的组合运行（`results/combined/task3/`）
+
+Task 3 的预测由 policy 把 Task 1 / 2a / 2b 的预测映射而来，程序推导，不调模型、不花 token，
+所以它的「模型」目录是 `combined/`，第四级仍然是 `<run_id>`：
+
+```
+results/combined/task3/<组合名>/<run_id>/
+```
+
+组合名是 `combo-<policy_id>-<三个来源的实验名>`（实验名里 `zero-shot`→`zs`、`few-shot`→`fs`、
+`sevgate`→`sg`、`samples`→`s`）。三个来源来自不同模型时，每段前面加模型目录名和 `~`；
+名字超过 150 字符时退化成 `combo-<policy_id>-<三个 lineage>-<8 位摘要>`。
+
+| 文件 | 内容 |
+| --- | --- |
+| `predictions.jsonl` | `{example_id, intervention}`，就是 Codabench Task 3 的提交格式 |
+| `config.json` | `task3` + `reference_file`，所以 `python src/evaluate.py <dir>` 能复算；`settings.sources` 记下三个来源 |
+| `metrics.json` | 和 `src/evaluate.py` 写出来的逐字节一致（`tests/test_task3_combine.py` 核对） |
+| `sources.json` | 三个来源的 run 路径、模型、实验名、run_id，以及各自在这批样本上的分数 |
+| `combine.json` | 天花板（把某一项换成人工标注后的 Macro-F1）、归因汇总、混淆矩阵 |
+| `attribution.csv` | 逐条样本：三个子任务各自对不对、Task 3 对不对、归因、最小修复集 |
+| `report.md` | 表 A（输入与输出）和表 B（Task 3 判错样本的归因），给人看的 |
+
+所有组合运行的总表是 [TASK3.md](TASK3.md)，由 `python -m harness.task3_combine` 每次运行时重写，不要手改。
+每个子任务默认用哪个运行，记在 [BEST.json](BEST.json)（`python -m harness.best` 生成，`pinned` 的条目不会被覆盖）。

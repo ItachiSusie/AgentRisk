@@ -2,7 +2,7 @@
 
 Usage: python src/evaluate.py results/deepseek-flash/zero-shot-v1/<run_id>
 
-Also scores runs of the harness merged from AgentRiskUpdate (docs/merge-agentriskupdate/00-plan.md):
+Also scores runs of harness/:
 - config "split" may be "train-cv" / "train" (gold = data/raw/train.jsonl) as well as "dev";
 - config "excluded_ids" (calibration cases written into the prompt) are left out of the gold set,
   so they do not count as failed;

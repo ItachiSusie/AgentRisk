@@ -1,7 +1,6 @@
 """Load the AgentRisk kit data and build frozen, group-disjoint CV folds.
 
-All paths of the harness live here. They follow the AgentRisk repository layout (merged from
-AgentRiskUpdate; see docs/merge-agentriskupdate/00-plan.md, sections 3 and 6.2):
+All paths of the harness live here. They follow the AgentRisk repository layout:
 
     data/raw/                        train.jsonl, dev.jsonl (inputs + labels), split_manifest.jsonl
     data/splits/train_cv5_folds.json the frozen 5 folds
@@ -91,7 +90,7 @@ def run_dir_for(model, task, experiment, run_id=None):
 
 
 def resolve_run(ref):
-    """A run folder from a path, or from the run name it had in AgentRiskUpdate (looked up in origin.json).
+    """A run folder from a path, or from its original run name (looked up in origin.json).
 
     Lets the original commands keep working, e.g. `python -m harness.compare zero_shot-zero_shot_v0-opus-4-8-cv ...`.
     """
@@ -115,7 +114,7 @@ def write_config(out, *, task, split, model, prompt, settings, excluded_ids=(), 
         "split": {"cv": "train-cv", "train": "train", "dev": "dev"}[split],
         "data_file": "data/raw/dev.jsonl" if split == "dev" else "data/raw/train.jsonl",
         "model": model,
-        "harness": "harness (merged from AgentRiskUpdate)",
+        "harness": "harness",
         "prompt": prompt,
         "excluded_ids": sorted(excluded_ids),
         "settings": settings,
