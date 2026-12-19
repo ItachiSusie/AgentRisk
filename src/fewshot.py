@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FEWSHOT_DIR = ROOT / "data" / "fewshot"
-RANKED = ("bm25", "bm25-action")  # selections stored most-similar-first
+RANKED = ("bm25", "bm25-action", "bm25-adjacent-v1")  # stored most-similar-first
 
 
 def sha256_of(path):
@@ -51,7 +51,7 @@ def selection_path(selection, seed, k, query_split="dev"):
             candidates = [f"random_{query_split}_s{seed}_top{k}.json",
                           f"random_{query_split}_s{seed}_top10.json"]
     else:
-        name = "bm25_action" if selection == "bm25-action" else "bm25"
+        name = selection.replace("-", "_")
         if query_split == "dev":
             candidates = [f"{name}_dev_top{k}.json", f"{name}_dev_top10.json"]
         else:
@@ -70,7 +70,10 @@ def load_selection(selection, seed, k, query_split="dev"):
                  if query_split == "dev" else
                  f"selection file not found: {path}; run "
                  f"src/select_examples_for_split.py --query-split {query_split} --top-n {k}")
-    return path, json.loads(path.read_text(encoding="utf-8"))
+    selected = json.loads(path.read_text(encoding="utf-8"))
+    if selection in ("bm25-adjacent-v1", "bm25-paired-v1") and k != selected["meta"]["top_n"]:
+        sys.exit("adjacent-pair selections require the complete frozen example set")
+    return path, selected
 
 
 def pick_shot_ids(selection, selected_ids, k):

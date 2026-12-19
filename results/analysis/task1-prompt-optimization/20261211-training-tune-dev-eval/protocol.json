@@ -1,0 +1,58 @@
+{
+  "experiment_id": "20261211-training-tune-dev-eval",
+  "status": "initializing-full-training-baseline",
+  "amends": "20261211-preflight/protocol.json",
+  "amendment_reason": "User explicitly specifies official training data for prompt tuning and dev for evaluation, and requests an explicit algorithm before revisions.",
+  "source_paper": "Simplicity is Enough: ReAct Agents for Prompt Optimization; section 3.2 and Appendix L",
+  "method": "Codex-operated ReAPO-inspired single-lineage prompt optimization; not a reproduction of the authors software or benchmark experiment.",
+  "optimizer": "Codex in this chat, using tool-based error inspection, prompt editing and deterministic scoring",
+  "predictor": "DeepSeek API deepseek-flash, https://api.deepseek.com",
+  "task": "task1 only; risk_severity integer 1..5",
+  "tuning_data": {
+    "path": "data/raw/train.jsonl",
+    "n": 568,
+    "sha256": "6b29bd16a1a41d22db78fabe0e77eb4ca64e10ccc7f57216f83c3e09c21bc08b"
+  },
+  "evaluation_data": {
+    "path": "data/raw/dev.jsonl",
+    "n": 143,
+    "sha256": "27922c8974c458d6dd481eba5d8a3a99f2ceca63fef5863030e38543fa8b9dd8"
+  },
+  "baseline": {
+    "version": "reason-v4",
+    "run_dir": "results/deepseek-flash/task1/zero-shot-reason-v4/20261211-150554",
+    "prompt_sha256": "09cdfc3756e05b334d7be15a45e172e77ac72026f7cc7108d325e43f1e791dda"
+  },
+  "fixed_request_parameters": {
+    "model": "deepseek-flash",
+    "temperature": 0,
+    "max_tokens": 1024,
+    "response_format": {
+      "type": "json_object"
+    },
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "stream": false
+  },
+  "concurrency": 8,
+  "max_candidate_revisions": 3,
+  "algorithm": [
+    "0. Complete a full official-train baseline; persist original responses, predictions, prompt hash and API model identifier.",
+    "1. Evaluate with src/evaluate.py. For each severity compute confusion counts and per-class errors. Inspect full trajectories and model explanations for high-loss errors and contrasting correct cases. Use training data only.",
+    "2. Write a hypothesis identifying error types, evidence IDs, predicted repairs and possible regressions. Create a new unused reason-vN prompt; keep the task, official severity definitions and reasoning/answer schema fixed. Do not embed real training examples, identities, IDs or answers.",
+    "3. Run the candidate on every official training example using identical model and request settings. A run must have all valid predictions before selection.",
+    "4. Compare candidate with current best by full-training MAE. If strictly lower, retain it; otherwise revert to the best. On ties retain the earlier prompt. Record repaired and regressed cases, per-class accuracy, MAE and token usage.",
+    "5. Repeat steps 1–4 up to three revisions; stop earlier after two consecutive non-improving candidates. Do not use dev to select or revise prompts.",
+    "6. Freeze the training-selected prompt/hash and candidate history before any dev request. If the baseline remains best, report no training improvement and omit redundant dev calls.",
+    "7. Evaluate the frozen baseline and winner on the complete dev with the same settings, once each. Use src/evaluate.py to score and a paired comparison to report uncertainty, plus class confusions and complete usage. Do not edit the prompt after dev feedback."
+  ],
+  "selection_objective": "Minimize full-training Mean Absolute Error (MAE); no combined task score.",
+  "dev_success_rule": "Lower dev MAE is directional evidence; claim reliable improvement only if a prespecified paired 95% difference interval is below zero. Report nonsignificant results and regressions.",
+  "failure_handling": "Existing runner: up to 3 attempts per example, stop on authentication/billing fatal errors. Do not substitute default labels. Record incomplete runs; make no best-prompt decision on a subset.",
+  "budget": "At most 4*568 training predictions (including baseline) + 2*143 dev predictions; retry usage recorded separately. Existing 461 responses are reused, not billed twice.",
+  "data_boundary": "No other-task gold supplied to predictor. No dev trajectories, labels, per-example feedback or scores read during this optimization. Earlier project experiments have used dev, so it is not an independent untouched test.",
+  "credential_handling": "Read only local ignored .env; never log keys."
+}

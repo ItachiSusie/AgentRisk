@@ -1,0 +1,73 @@
+{
+  "frozen_utc": "2026-12-11T08:00:32.519351+00:00",
+  "task": "task1",
+  "model": "deepseek-flash",
+  "split": "dev",
+  "n": 143,
+  "k": 20,
+  "prompt": "prompts/single/task1/zero_shot_reason_v1.txt",
+  "prompt_sha256": "f299c719c092a7fbd2c6d129db5f2fea19c41d57ceb0a4c76ba0a29808702675",
+  "historical_reference": "results/deepseek-flash/task1/few-shot-bm25-k20-reason-v1/20261104-084303",
+  "recent_reference": "results/deepseek-flash/task1/few-shot-bm25-k20-reason-v1/20261211-153827",
+  "arms": {
+    "R": "bm25",
+    "S": "bm25-adjacent-v1",
+    "P": "bm25-paired-v1"
+  },
+  "selection_files": {
+    "bm25": {
+      "selection_file": "data/fewshot/bm25_dev_top20.json",
+      "selection_sha256": "1273c9d6912fb6add038f43a54ec14d9bb529b1f856169da2b00e21a7c8abce0"
+    },
+    "bm25-adjacent-v1": {
+      "selection_file": "data/fewshot/bm25_adjacent_v1_dev_top20.json",
+      "selection_sha256": "8f7fdde4286419a9ea6d89c53c39b9007132763ebee5af9480276305d81c52b0"
+    },
+    "bm25-paired-v1": {
+      "selection_file": "data/fewshot/bm25_paired_v1_dev_top20.json",
+      "selection_sha256": "7ada152dfbad2a9b1d0e52cf8c137146fc4afb8aebbef5763def501583cc284c"
+    }
+  },
+  "anchors": 12,
+  "pairs": 4,
+  "max_pairs_per_boundary": 2,
+  "query_relevance_weight": 0.7,
+  "pair_similarity_weight": 0.3,
+  "params": {
+    "model": "deepseek-flash",
+    "temperature": 0,
+    "max_tokens": 1024,
+    "response_format": {
+      "type": "json_object"
+    },
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "stream": false
+  },
+  "concurrency": 8,
+  "selection_rule": "Only complete runs; lowest MAE; S wins candidate ties, R wins baseline ties. If a candidate strictly improves R, freeze it and rerun both R and that candidate once; otherwise stop.",
+  "max_new_predictions": 715,
+  "initial_predictions": 429,
+  "confirmation_predictions_if_triggered": 286,
+  "new_candidate_after_scores": false,
+  "dev_is_tuning_data": true,
+  "query_labels_used_by_selector": false,
+  "bootstrap": {
+    "iterations": 10000,
+    "seed": 0,
+    "units": [
+      "example",
+      "scenario_group"
+    ]
+  },
+  "documentation": "docs/task1-adjacent-examples-20261211.md",
+  "frozen_code_sha256": {
+    "src/select_adjacent_examples.py": "3d56325aa4b585ddc5d39610c38fe4a52402dcf49f52119eb02310f8a45d0124",
+    "src/fewshot.py": "ace588ee78d3e8b3af3defd3eff8e30eebac146a60583d6b281d5e9df4eefc7a",
+    "src/run.py": "6fa4e50ff1a9432a8aa5be7f56eca3eb0a8531e92579e937bcb1d9feb7ab9af5"
+  },
+  "data_manifest_sha256": "e614ce2241c23762fed0a28859aa2c2bdb0f116fdb26203a4be45c19a0d80d21"
+}

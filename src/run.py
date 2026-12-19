@@ -17,7 +17,9 @@ Every batch of one run writes into the same results/<model>/<task>/<experiment>/
 where <task> is multitask, task1, task2a or task2b, and <experiment> is zero-shot-v1,
 few-shot-bm25-k3-answer-v1, ... Samples that already have a valid prediction are skipped, so a run
 can be stopped and resumed anytime.
-Runs on a split other than dev, or with --smoke, go to results/_smoke/ (not committed).
+Runs on a split other than dev default to results/_smoke/ (not committed).
+--persist-train-runs records real training experiments under results/deepseek-flash/;
+their config keeps the true split. Explicit --smoke always uses results/_smoke/.
 --dry-run builds every request, checks it and prints the first one, without calling the API.
 --concurrency N sends N requests at a time; the on-disk records and the resume logic are unchanged.
 """
@@ -176,7 +178,7 @@ def experiment_name(args):
 
 def setup_run_dir(args, prompt_text, prompt_path, data_path, manifest, extra):
     """extra: fields recorded in config.json and checked again when a run is resumed."""
-    smoke = args.smoke or args.split != "dev"
+    smoke = args.smoke or (args.split != "dev" and not getattr(args, "persist_train_runs", False))
     exp_dir = (ROOT / "results" / ("_smoke" if smoke else "deepseek-flash")
                / task_dir_name(args.task) / experiment_name(args))
     prompt_hash = hashlib.sha256(prompt_text.encode("utf-8")).hexdigest()
@@ -298,13 +300,17 @@ def main():
                         help="named split under data/raw/; also names the few-shot selection query split")
     parser.add_argument("--data-file", default=None,
                         help="explicit jsonl input, e.g. data/splits/train_val.jsonl (overrides --split for input)")
-    parser.add_argument("--selection", choices=["random", "bm25", "bm25-action"], help="few-shot only")
+    parser.add_argument("--selection", choices=["random", "bm25", "bm25-action",
+                                               "bm25-adjacent-v1", "bm25-paired-v1"],
+                        help="few-shot only; adjacent/paired-v1 use frozen train-label contrast selections")
     parser.add_argument("--k", type=int, help="few-shot only: number of examples (needs a selection with top_n >= k)")
     parser.add_argument("--seed", type=int, default=0, help="random selection only")
     parser.add_argument("--run-id", default=None, help="continue an existing run")
     parser.add_argument("--limit", type=int, default=None, help="process at most N more samples")
     parser.add_argument("--concurrency", type=int, default=1, help="requests in flight at once")
     parser.add_argument("--smoke", action="store_true", help="write to results/_smoke/ (not committed)")
+    parser.add_argument("--persist-train-runs", action="store_true",
+                        help="save non-dev experiments under results/deepseek-flash/ with their true split")
     parser.add_argument("--dry-run", action="store_true", help="build and check requests, no API call")
     args = parser.parse_args()
 
