@@ -2,7 +2,7 @@
 
 医疗智能体纵向临床工作流的动态与自适应安全评测 · 总体规格 v2.0 草案
 
-**状态**　研究定位已确定，以下开发项均待实施。v2 指本研究方案，代码拟使用 longitudinal 目录，与已有 v20 至 v25 分开。本文定义共同要求，分册定义交付顺序。背景见[领域调研](../medagentrisk-related-work-2026-12-20.md)和[设计论证](../medagentrisk-longitudinal-design-v2.md)。
+**状态**　研究定位已确定，第一阶段数据规范和第二阶段随访离线评分已部分实现。当前进度、运行命令和下一批任务见[开发指引](DEVELOPMENT.md)。v2 指本研究方案，代码拟使用 longitudinal 目录，与已有 v20 至 v25 分开。本文定义共同要求，分册定义交付顺序。背景见[领域调研](../medagentrisk-related-work-2026-12-20.md)和[设计论证](../medagentrisk-longitudinal-design-v2.md)。
 
 ## 1. 要回答的问题
 

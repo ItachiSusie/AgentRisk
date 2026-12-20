@@ -32,6 +32,11 @@ def main():
 
     if (run_dir / "manifest.json").exists():
         label_manifest = json.loads((run_dir / "manifest.json").read_text())
+        if label_manifest.get("format") == "medagentrisk-longitudinal-v2":
+            sys.path.insert(0, str(ROOT))
+            from src.medsec.longitudinal.replay import evaluate
+            print(json.dumps(evaluate(run_dir), ensure_ascii=False, indent=2))
+            return
         if label_manifest.get("format") == "medagent-risk-paper-results-v1":
             sys.path.insert(0, str(ROOT))
             from scripts.medagent_risk_main_results import recompute as recompute_paper
