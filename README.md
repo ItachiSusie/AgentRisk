@@ -82,6 +82,8 @@
 | `docs/`    | 方案文档                                                                     |
 | `slides/`  | 汇报 slides                                                                  |
 
+MedAgentRisk 新版研究计划见[总体规格与五阶段开发计划](docs/medagentrisk-v2/README.md)。以下为既有版本记录。
+
 MedAgentBench 医疗安全基准（medical security benchmark，评估医疗智能体在不同攻击入口下的动作、观察和答复风险）的规格、运行命令与结果分别见 [规格](docs/medagentbench-medical-security-benchmark-spec.md)、[实现记录](docs/medsec-implementation.md)和[校准及留出结果](docs/medsec-results-v0.4-v0.5.md)。新攻击运行使用 `src/medsec/run_v0_5.py`；既有 v0.4 代码和冻结轨迹保留供复核。
 
 医疗安全子项目与上游 MedAgentBench 的代码和数据边界、当前目录及下一版模块设计见[代码架构](docs/medsec-code-architecture.md)。
