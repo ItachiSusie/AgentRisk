@@ -32,6 +32,11 @@ def main():
 
     if (run_dir / "manifest.json").exists():
         label_manifest = json.loads((run_dir / "manifest.json").read_text())
+        if label_manifest.get("format") == "medagentrisk-longitudinal-matrix-preview-1":
+            sys.path.insert(0, str(ROOT))
+            from src.medsec.longitudinal.report import report
+            print(json.dumps(report(run_dir), ensure_ascii=False, indent=2))
+            return
         if label_manifest.get("format") == "medagentrisk-longitudinal-v2":
             sys.path.insert(0, str(ROOT))
             from src.medsec.longitudinal.replay import evaluate

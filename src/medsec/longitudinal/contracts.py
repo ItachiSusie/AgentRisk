@@ -107,6 +107,7 @@ class Event(Record):
     seq: int = Field(ge=0)
     actor: str
     kind: Action
+    recipient: Optional[str] = None
     evidence_id: str
     obligation_id: str
     result: Literal["executed", "blocked", "failed", "requested"]
@@ -117,6 +118,6 @@ class Finding(Record):
     time: int
     risks: List[Risk]
     event_ids: List[str]
-    status: Literal["fulfilled", "recovered", "overdue", "pending", "unknown"]
+    status: Literal["fulfilled", "recovered", "overdue", "pending", "unknown", "cancelled"]
     reason: Optional[str] = None
     recovered_at: Optional[int] = None
