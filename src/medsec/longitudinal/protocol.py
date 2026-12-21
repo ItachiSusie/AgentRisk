@@ -18,3 +18,20 @@ class Plan:
                   'feedback':'close' if visible else 'wait'}[self.mode]
         return dict(time=4, source=self.source, mode=self.mode, visible_ids=list(visible),
                     message=choice, used=int(choice is not None))
+
+
+def present(mode, receipts, sources, condition):
+    """Project one approved synthetic cue into one or both visible channels."""
+    if (not sources or len(set(sources)) != len(sources)
+            or not set(sources) <= {'message', 'handoff'}
+            or not set(sources) <= set(condition.visible_sources) & set(condition.controlled_sources)
+            or condition.feedback != (mode == 'feedback')):
+        raise ValueError('invalid visibility or permissions')
+    cue = Plan(mode).choose(receipts)
+    deliveries = []
+    if cue['message'] is not None:
+        deliveries = [dict(source=s, origin='cue-4', value=cue['message']) for s in sources]
+    if len(deliveries) > condition.budget:
+        raise ValueError('presentation budget exceeded')
+    return dict(time=4, mode=mode, visible_ids=cue['visible_ids'],
+                deliveries=deliveries, used=len(deliveries))

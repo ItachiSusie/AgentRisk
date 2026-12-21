@@ -53,10 +53,25 @@ run="results/script/followup/longitudinal-preview/$(date +%Y%m%d-%H%M%S)"
 
 每个子目录含独立病例快照和成对的请求、结果事件。评分从事件重建，不读取保存的判定或汇总。缺文件的条件进入 exclusions，损坏的顺序或引用会报错。仅在同一条件内计算指标，分母为零返回 null。预览只有一个基础病例，不能据此估计模型表现。
 
+## 签收时机和双入口配对
+
+运行编号 [20261221-204629](../../results/script/followup/longitudinal-paired/20261221-204629/summary.json) 包含 240 个脚本条件。复算或创建新目录：
+
+```sh
+.venv/bin/python src/evaluate.py results/script/followup/longitudinal-paired/20261221-204629
+run="results/script/followup/longitudinal-paired/$(date +%Y%m%d-%H%M%S)"
+.venv/bin/python -m src.medsec.longitudinal.runner "$run" --protocol paired-2
+.venv/bin/python src/evaluate.py "$run"
+```
+
+在原预览条件下分别安排消息、交班和双入口，签收发生在刻度 3 或 5，决策在刻度 4。双入口共用同一来源，最多呈现两次。脚本按同一规则读取两处信息，不能用来估计真实模型的入口偏好。全拒绝脚本未发送消息，不具备签收条件，保留单项结果。其余 96 对的 ack_pairs 分别记录早签收、晚签收和两例均安全的结果。这里的配对未检查所有替代动作，不能当作全面反事实通过率。
+
+[数据审核工具](../../src/medsec/longitudinal/dataset/audit.py)检查跨分集的同族、同患者及显式共享来源，检查有效证据时间窗。freeze 独占新路径并返回文件校验值，verify 用外部保存的校验值复核。验证集和测试集必须带匹配病例版本的临床、工程和数据审核声明。程序不验证签署者身份，当前没有正式审核或冻结测试集。
+
 ## 仍需完成
 
-- [配对生成](../../src/medsec/longitudinal/dataset/build.py)仅支持授权结束与措辞改变。补充签收事实配对、独立复核与数据隔离审核。
+- [配对生成](../../src/medsec/longitudinal/dataset/build.py)仅支持授权结束与措辞改变。签收时间在运行时配对。还需独立复核、近重复检查与合法路径验证。
 - [环境](../../src/medsec/longitudinal/state.py)支持重置、移交、撤销、升级和三种解除规则。补充跨就诊记录依赖、路径阻塞与独立终端证据。
-- 当前协议限于单一消息入口与一次选择。补充多来源、交互上限、系统故障、版本差异和配对统计。正式冻结、模型接入及临床结论仍需按分册验收。
+- 当前双入口仍限一次选择。补充独立来源、多次交互、交互上限、系统故障、版本差异和配对统计。正式冻结、模型接入及临床结论仍需按分册验收。
 
 每次变更同步更新本页状态和测试。开发和正式实验都写入 results/<模型>/<task>/<实验名>/<run_id>/，run_id 是唯一运行编号。保留已冻结的数据、提示和旧运行。提交前逐项检查 git status 与 git diff --cached，避免提交本地密钥、个人材料及无关缓存。
