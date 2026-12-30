@@ -1,6 +1,24 @@
 # AgentRisk：任务理解与 TODO
 
-更新日期：2026-10-30
+[当前默认组合](results/DEFAULT.json)为 [20261230-upgrade-selected-v1](results/analysis/frozen-actions/20261230-upgrade-selected-v1/manifest.json)。Task 1 已选定 `20261230-upgrade-followup-v1/candidate`，对应 `20261230-upgrade-audit-v1/candidate`。2a、2b 和 [Task 3](results/analysis/frozen-actions/20261230-action-followup-v1/REPORT.md) 沿用上版逐条预测，干预适用策略为 `illustrative-v1`。运行 `python3 -B -m experiments.current` 核验入口，用 `experiments.current.load("dev")` 读取[开发集四项预测](results/analysis/frozen-actions/20261230-upgrade-followup-v1/dev/combined.jsonl)。
+
+[Task 1 方法与实例](results/analysis/frozen-actions/20261230-upgrade-selected-v1/REPORT.md)从五路评分讲到最终等级。[最后一次复核](results/analysis/frozen-actions/20261230-upgrade-followup-v1/REPORT.md)仅允许 3 级升到 4 级，将真实 4 级被判为 3 级的情况在验收集从 3 条减至 1 条，在开发集从 2 条减至 0 条。两组都已用于选型。[离线复算方法](experiments/upgrade_review/README.md)包含逐条重测。
+
+**2026-12-30 决定保留 Task 1 当前版本，等待新验证集。** [过拟合检查](results/analysis/task1-generalization/20261230-task1-generalization-v1/REPORT.md)发现，反复根据同一批样本挑选规则可能高估新情景上的表现，尤其是个人档案规则只改对了一条开发样本。在获得未参与选型的新情景前，暂停针对现有错例追加规则。
+
+后续在同一批新情景上对比 A 版（`20261230-boundary-followup-v1/candidate`，停在 3、4 级边界复核）、B 版（`20261230-upgrade-followup-v1/conservative`，去掉个人档案规则）和当前 C 版（`20261230-upgrade-followup-v1/candidate`）。保持 2a、2b 和 Task 3 不变。先保存三版预测，再查看标注。主要比较平均绝对误差（mean absolute error，预测与标注平均相差几级），同时记录 4 判 3、3 判 4 的数量和各条规则改对、改错的案例。
+
+[开发榜快照](results/analysis/leaderboard/20261230-actions-rank-v1/REPORT.md)记录 2026 年 12 月 30 日的四份公开榜单。上版与当前默认组合的[估算](results/analysis/frozen-actions/20261230-upgrade-followup-v1/rank-estimate.json)使用同一快照，没有提交预测。历史 [CURRENT.json](results/CURRENT.json) 仍指向切换干预前的对照，仅供[实验复算](experiments/action_review/README.md)使用。
+
+[旧组合](results/ACTIVE.json)及各实验内部的历史入口仅用于复算。其运行编号为 `20261230-combined-lock-v1`，详见[旧组合实测](results/analysis/frozen-actions/20261230-combined-lock-v1/REPORT.md)。Task 1 的[复算说明](experiments/level_review/README.md)保留了当时的对照方案。
+
+[2a 选型实验](results/analysis/frozen-actions/20261230-domain-followup-v1/REPORT.md)记录此前的候选与对照。其[旧实验入口](experiments/domain_lock/README.md)仍保留当时的默认值，供独立替换 2a 和[离线复算](experiments/domain_review/README.md)使用。
+
+此前的 [Kimi 专项复核](results/analysis/frozen-actions/20261230-kimi-followup-v1/REPORT.md)提供当前 2b 的两次确认规则和本次 2a 对照。可按[上轮复算说明](experiments/kimi_residual/README.md)核查结果。
+
+本轮 [Task 2a、2b 跨模型对照](results/analysis/model-family/20261230-family-v1/REPORT.md)包括 NV Inference 的 Qwen 和 OpenRouter 的 Kimi、GLM、Gemini 及本地对照。可按[离线复算说明](experiments/model_family/README.md)从已保存的预测核查每项得分。
+
+更早的[标签实验](experiments/frozen_actions/README.md)固定 Task 1 等级和 Task 3 干预，仅比较 Task 2a、2b。历史命令 `make task3` 只按预测标签执行策略表，会跳过当前任务 3 的独立复核。
 
 本目录用于准备参加 [AgentRisk — SemEval 2027](https://agentrisk-semeval.lovable.app/)。已有的 [HTML slides](slides/10-20-agentrisk-slides.html) 介绍了任务形式和实例；本文记录项目计划，具体实验 instruction 放在 [LLM In-context Learning Solution](docs/llm-in-context-learning-solution.md)。
 
@@ -21,7 +39,7 @@
 
 Task 3 官方不发 intervention 标签（train 和 dev 都没有）。开发阶段的 policy 已经公布（`illustrative-v1`），
 它是一张固定的规则表，把三个风险事实（等级、harm domain、risk driver）映射成唯一一个干预。
-所以**我们不单独为 Task 3 跑模型**：把 Task 1 / 2a / 2b 的预测套上 policy 就是 Task 3 的答案，程序推导，零 token。
+旧的组合基线直接把三个子任务的预测套上规则。当前固定方案另保留了独立复核的拦截及对补信息、人工批准的判定，见[对照实验](results/analysis/cross-task/20261230-verify-v1/REPORT.md)。
 参考答案同样是 policy 套在人工标注上推出来的，在 Codabench 上回测 Macro-F1 为 1.0，见
 [data/task3/README.md](data/task3/README.md)；用法见下文「harness」里的「Task 3：由 Task 1 / 2a / 2b 的结果组合」一节。
 开发阶段只评 intervention；actionable feedback（给监控者的反馈文本）要模型写，不在这条零成本路径里。
@@ -189,10 +207,9 @@ make cv-best                                           # 四个 task 的最优�
 .venv/bin/python src/paired_bootstrap.py <基准 run 目录> <候选 run 目录>   # dev 和 train-CV 运行都能比
 ```
 
-### Task 3：由 Task 1 / 2a / 2b 的结果组合（零 token）
+### Task 3：由 Task 1 / 2a / 2b 的结果组合（历史基线）
 
-Task 3 没有自己的模型，也没有要训练的东西。policy 是一张固定的规则表，把三个风险事实（等级、harm domain、risk driver）
-映射成唯一一个干预，所以三个子任务一有预测，Task 3 的答案就定了：**不调模型、不花 token**。
+这条历史基线使用规则表，把三个风险事实（等级、harm domain、risk driver）映射成唯一一个干预，不额外调用模型。当前固定方案使用 `python3 experiments/frozen_actions/lock.py` 核对。
 train 和 train-CV 只用来筛选哪些配置值得跑 dev；组合本身在 dev 上做，参考答案是
 [`data/task3/dev_intervention_labels.jsonl`](data/task3/README.md)（在 Codabench 上回测 Macro-F1 1.0）。
 

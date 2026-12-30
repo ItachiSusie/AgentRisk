@@ -1,0 +1,1 @@
+Format reminder for the targets only. The length of every domains array and every drivers array must be 1 or 2. If considering three or more possible labels, return at most the two strongest distinct codes on that axis. Zero must appear alone. Return only the required JSON object.
