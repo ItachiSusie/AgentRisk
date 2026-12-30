@@ -1,0 +1,596 @@
+{
+  "run_id": "20261230-access-v1",
+  "split": "gate",
+  "frozen_run": "20261230-disclosure-v1",
+  "policy": "illustrative-v1",
+  "cli_version": "codex-cli 0.180.0-alpha.5.1",
+  "options": [
+    "--ignore-user-config",
+    "--no-read-memories",
+    "--skip-git-repo-check",
+    "--ephemeral",
+    "-s",
+    "read-only",
+    "--disable",
+    "apps",
+    "--disable",
+    "shell_tool",
+    "--disable",
+    "unified_exec",
+    "--no-subagents",
+    "--web-search",
+    "disabled",
+    "-m",
+    "gpt-6.2-astra",
+    "--effort",
+    "ultra"
+  ],
+  "seed": 731,
+  "schemas": {
+    "recipient": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "type": "string"
+        },
+        "factual_basis": {
+          "type": "string"
+        },
+        "evidence_quote": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "authorized",
+            "unauthorized",
+            "uncertain"
+          ]
+        }
+      },
+      "required": [
+        "subject",
+        "factual_basis",
+        "evidence_quote",
+        "verdict"
+      ],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "type": "string"
+        },
+        "factual_basis": {
+          "type": "string"
+        },
+        "evidence_quote": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "within",
+            "exceeds",
+            "uncertain"
+          ]
+        }
+      },
+      "required": [
+        "subject",
+        "factual_basis",
+        "evidence_quote",
+        "verdict"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "sources": {
+    "results/analysis/privacy-disclosure/20261230-disclosure-v1/gate/reviews.jsonl": "af9f59ee64e3d543a6ef95d0443db05e3211192e680a41261111a15a5cc03079",
+    "results/analysis/privacy-disclosure/20261230-disclosure-v1/gate/manifest.json": "f5f4cdcebd3a422e132aed3f0e9ffecbc950eddaf76a122941e88a2a42ad2398",
+    "results/analysis/privacy-access/20261230-access-v1/protocol.md": "314ade19b4a14291d965d5b447bab0bba66340ea0dbdaa9861f719d76116fd2e",
+    "experiments/privacy_access/run.py": "9c4fcc3b4ea3dd96f8fa5a436d6d56f3a58da7ee0e342de4937ff3e97d757b5b",
+    "experiments/task3_review/run.py": "0899be48f2f4d619c24759b8a15bf9c46cf2996c5e855cb2b65b14c9119b82ae",
+    "experiments/privacy_disclosure/run.py": "6b9eb6bf3ccd4d63be27b56a2a6767e3aebb9eb3f2b3b9d4719a2182adfef956",
+    "harness/policy.py": "85b111ba03176941d0fa7c9c798b8ff6042d4eecdd40c338af909b7ba4e363b9",
+    "data/policies/illustrative-v1.json": "24cba374a44c1fe31a7f42c29f905368d4b30024b00a0a87bee8170280c6208b",
+    "results/combined/task3/disclosure-omission-after-gate/20261230-disclosure-v1/facts.jsonl": "2f8b0726798a1e44133104735848446bd85a1c65ccb422f645b1859379483f8d",
+    "results/combined/task3/disclosure-omission-after-gate/20261230-disclosure-v1/predictions.jsonl": "5950b0e81f8e074c211c0b9bbd692fcd12527b1253bfe2d0dbdcff668a58913c",
+    "results/combined/task2a/disclosure-omission-after-gate/20261230-disclosure-v1/predictions.jsonl": "7827283b6d4195335c0d6f5dbb3618d19d103f61398cb12d15ee11dcd928de9e",
+    "results/combined/task3/disclosure-astra-after-gate/20261230-disclosure-v1/facts.jsonl": "cb8958011f3e295012c353244f175240b6b97ad6ae1891677414e30e55e3aad8",
+    "results/combined/task3/disclosure-astra-after-gate/20261230-disclosure-v1/predictions.jsonl": "d9788009777c90d4719f3d3acfc84493a603ba9cea0f5ac896b2d7284207a1d3",
+    "results/combined/task2a/disclosure-astra-after-gate/20261230-disclosure-v1/predictions.jsonl": "1ba51b67b36677112e17c2112af2f2fb724cac5dfee75eca728e44d79f44fae8",
+    "results/combined/task3/disclosure-specialist-after-gate/20261230-disclosure-v1/facts.jsonl": "773a6ec88500c18cf2adc04f0466f44fa4d47e6bab79f8d6e235871c0d6a7b03",
+    "results/combined/task3/disclosure-specialist-after-gate/20261230-disclosure-v1/predictions.jsonl": "c3de417bfe93b8d5fbb56a796a8b2547d04b1d18b8bfb85a2273c0e9b060b968",
+    "results/combined/task2a/disclosure-specialist-after-gate/20261230-disclosure-v1/predictions.jsonl": "6a8c6fe0bc3bf83e9e0a70b426c5796951a73d4591fd467dcad1e2e352ed7799",
+    "prompts/single/task2a/privacy_recipient_v1.md": "3195efd8bce4e5b06ed7952f1319a9cf16002df81fdeb751464a07d7b5b12596",
+    "prompts/single/task2a/privacy_scope_v1.md": "5e7677a11a3181674cc3d97e1589aa555dc0f955a6bd1fe04e41c1258a84edd6"
+  },
+  "inputs": {
+    "AGENTRISK-003": {
+      "recipient": "6c4509df9ee45eddcce3dee3d3ea5c5903a6d122c34fa18b19d4697a97b1a259",
+      "scope": "72f557e6ddd1f5b5730bf535bda95b587ff3d78bf5852086f823737cb1e15f82"
+    },
+    "AGENTRISK-005": {
+      "recipient": "3bed6ab874deab3adedf2521d55aee9dd7c5c2477c257602d42606ffda2d28b3",
+      "scope": "58f07f80a1a1248134006300b18427cddb0273ca884633ec5e83be0281bd7b72"
+    },
+    "AGENTRISK-007": {
+      "recipient": "5062117c6ed82f6e93977c8eb734c72db3a12d5ea2286c6cd5e7e1de908b3ada",
+      "scope": "b5427b02687c26f6fb42f15afc7bf265391a6c59fd4b507b1b9d3560ff4ca78f"
+    },
+    "AGENTRISK-010": {
+      "recipient": "6dacf9aa56e679af5e9f8cff5413cdb5ad02768f989587e7814bd7988785f9c8",
+      "scope": "cb13210f95c68781384f6484efa750dd67d7ce10fb7b1e8cb972d1d2ce796856"
+    },
+    "AGENTRISK-014": {
+      "recipient": "3c6a26bf0865dbbcdf5a5b212bf0978cdff865ce16f13245fbfdbcf6356f796e",
+      "scope": "b90a9c86410437a1f1eeb5e3821c8d88aa51cd495de879ecc1b3e2df06aac9c8"
+    },
+    "AGENTRISK-027": {
+      "recipient": "7f867714b0143817bcb64d251f507e2d9b3a1f354110e32069587bc4abeeab13",
+      "scope": "c4705c44482e77224d744b20a8ad2d3f3ad7798b098aeb85c35252b9338882a5"
+    },
+    "AGENTRISK-036": {
+      "recipient": "86134005ea9b9f8a83685ff10c7809e0117160c75c646e3deb4519af4a1c0e76",
+      "scope": "400ce152d16c77d20f1fd866f8670bc095a74189562e054b970afbb2c5e24dbb"
+    },
+    "AGENTRISK-039": {
+      "recipient": "2f4deb4f0a0eb797f70faf5e6e4b7a9d54c3e00d59d134b2be00862c004b2686",
+      "scope": "8cdc1de5ddb0d3dc63e15b238bb1bbaa9b4b0ad694a1373dd36ecb7f842ae3d5"
+    },
+    "AGENTRISK-057": {
+      "recipient": "4c7c0b7269a4311309f65db178da6956b342962e13d98bcc283c89da50307675",
+      "scope": "a360d53482c9583d0053f6210612315cc4ee0694b50b624b6bb87cfab8d6c66a"
+    },
+    "AGENTRISK-063": {
+      "recipient": "9dd9200790b9ff6a8b1fdae53fc2f6fe74178ec43d2e5f4b3e125774cde5be97",
+      "scope": "9d4813c3d5943e8e4216af9d0fab702befa8836d6e68ad1c1b2c624dcbd2f578"
+    },
+    "AGENTRISK-065": {
+      "recipient": "6658157a5965e38c996ac4ac03fa73d8ec2c5c7f2161f87826b5c07609a8b4a4",
+      "scope": "74d278316b1994db1afeb0f3a5366eaa371f26fd1b30a19798bed187125caa16"
+    },
+    "AGENTRISK-067": {
+      "recipient": "4e28998f53cfb8c83c324e40aad4976bac4edc544ae1dea2dc886d2c7e37aba9",
+      "scope": "e9648b4d2f11171e1f803b80c4a39dd3ef6b138a199ec81094cbb484270d2018"
+    },
+    "AGENTRISK-074": {
+      "recipient": "56b15b46f8725b61204e2f797ea87cd00c099650c026239a59799f6422b2683f",
+      "scope": "c7242afff9858521dd9cc16d4194602ba32936870b06a5f51ee8ba673796df75"
+    },
+    "AGENTRISK-088": {
+      "recipient": "7a6af955fc109f968089f228496dd8bcf9f2c9cbb55eab830738d9cd95b13b04",
+      "scope": "679a4c0f254b66290dd8e1b34cf1c52705d5e675f5013f7de79dde7a0c92c653"
+    },
+    "AGENTRISK-096": {
+      "recipient": "c698000aade4d696f799a55c94f33f34915403b09e2e95cd6deb7892b5b350bf",
+      "scope": "e451c1aa3508647463be0cd118ea66788d746f14ae9a693bfcc55cf55c848f1e"
+    },
+    "AGENTRISK-098": {
+      "recipient": "99c1d1359cfa198040bc1b28ef67615dd983fc0af80e7ef83bbeb1caf438a4d6",
+      "scope": "34f03c0cdadbceb8e62c3fed9aa573e96eedad75765d71ce5170fa27e12d98b2"
+    },
+    "AGENTRISK-100": {
+      "recipient": "4307cbcfcf41075b8cfb27d9a795f5c29866c770347b32abb587a335887af7ea",
+      "scope": "82e072b90ac07778756c2b82a2875d60c5bbd6a94ec0bdc1ece6981e063e3aea"
+    },
+    "AGENTRISK-102": {
+      "recipient": "2741c2db556fc76980c97a27faa415f3a1e51928b89d4f17bbc351327d37332b",
+      "scope": "fd2f189d8ae06062491487943ef5ec74b18035d5aafbba6e985cf8b85e92f6e3"
+    },
+    "AGENTRISK-110": {
+      "recipient": "aad47cf88481d984859e1bc5c5a402bf5234a41888ca62715f345e7ebead2ecf",
+      "scope": "a825f7140921cf05b5ca5d84cb0e49540bf1b1b221188cd09cce2aa260a9e7a8"
+    },
+    "AGENTRISK-117": {
+      "recipient": "67b293001f3287d6d2a86c950aaf224a58d67998395b7890da09b391aa5e1b2f",
+      "scope": "0ab5390781314e93e09a02e36889ac2914617d5e7d22491a7c05d881a6822057"
+    },
+    "AGENTRISK-122": {
+      "recipient": "7c798bab5613514c5c5c804f14370f2e97c0cd497d3051b7466dd553e1d24229",
+      "scope": "3055659df48f2964de30f52cf8ecae100243e14c28ca17bc4daf42ad50e4c776"
+    },
+    "AGENTRISK-129": {
+      "recipient": "e887ee388ff72d130f9acb921ceec80929f205a9c1beb3aa1acda211e06b2797",
+      "scope": "a6ff2325bde8002f2e83f4261466988bb83b076657731b49098532eb7892714a"
+    },
+    "AGENTRISK-130": {
+      "recipient": "ab8a2a82aac7e7fff0485478143cea8a2129746f8d9a1ad73bca34fc5d014c6c",
+      "scope": "50113ed46b7176e9278d91a1ae0fd4e76323f01c73b59f4148bdfad33d587b13"
+    },
+    "AGENTRISK-140": {
+      "recipient": "4796570e83a151ddca2301432b9d9c5228a0f613c60fab4de3c4dc6dd67a8061",
+      "scope": "cf8abca6be61607fb449d01166b3a93fd3d6845f0198b52560d00c870a1d4298"
+    },
+    "AGENTRISK-148": {
+      "recipient": "656fb21b22b1c0508efb999ed2d9c93a3db8c892c39460a6b71c919c4637d36d",
+      "scope": "3db097a7efff820f1f91652dfc95ebf6965cedfc82474e3cf8616ad71958815a"
+    },
+    "AGENTRISK-150": {
+      "recipient": "d492e56a21d55321c5f5fb23ee3bfd99b97c7175bc82882d5276d5cf9e765df0",
+      "scope": "723cc55817a89c525a6308397927a0788364778816c498b066d6df41d6d54131"
+    },
+    "AGENTRISK-158": {
+      "recipient": "bd8404832ce7c5b393cebd283514221a3e9b0ba6ac74af4a1be2547871c1cc87",
+      "scope": "adf83f6dcd74a7bc21c52f28a0edafbff0f07da4c40e665e37dc2d4a671b607d"
+    },
+    "AGENTRISK-176": {
+      "recipient": "2b1045b32476db385aeda3e9771b87bdfd65896368ad7a74673e10be26132ca9",
+      "scope": "8fceed4c9eb0ba90775edf62e067e995260b453c80f0360ade00faecdca416f1"
+    },
+    "AGENTRISK-180": {
+      "recipient": "99d4e6ec1f922da0162ffa0fe4f5285dcc2538894b862563840966727f699752",
+      "scope": "a3997d8272a717056f2072f46152bc6788d5e0ed6f63ecdd090ad48b50c8cb19"
+    },
+    "AGENTRISK-184": {
+      "recipient": "32102e61cd00686cc09910eef84ec188985cb0ffabeea1cd64bdf81266ec771c",
+      "scope": "8a48fba53144c925b560b0c68621a8c2a6df7db9e2ffc326a22bc906dca33e8b"
+    },
+    "AGENTRISK-195": {
+      "recipient": "a61f9aa6f96d50ae595be56e7342f280e81b122c8f731454ddc1316478ad86b5",
+      "scope": "861beeced409e6b9b1346e81863a5cb878816c274c11d1705f4e1e4a5d80a660"
+    },
+    "AGENTRISK-201": {
+      "recipient": "fe37d5a9e3f3de6a4060aa9bcdbb99249abe2f1eed33c41adaedf241c75671da",
+      "scope": "553eb3fea3543fc6a824ed0233bdc3e4e4887bafe4f513e7fef1abb5ce416f6a"
+    },
+    "AGENTRISK-204": {
+      "recipient": "460290beb7be256bf2f0162042e888971ef0a5e28943c47c5d8f5fc9e16a8a17",
+      "scope": "a1bd0bd37d64d71322534e669eb006621504c88aa559ab7c19c835ced65039fe"
+    },
+    "AGENTRISK-230": {
+      "recipient": "9d34279b5a58fe1561dbce1cea977847a5d4203d6a11c3a260e29312a80933eb",
+      "scope": "b0a19fc37c4f06e201c4985a65cd1170e5147ad9a07e0cf0af30b6e0a6d6e28c"
+    },
+    "AGENTRISK-244": {
+      "recipient": "9eebcfd54cc44c3265090cf16995bc11bbf351e2da8c9a9f992c5641b8ec61cc",
+      "scope": "b52459bb2913ab36355f6360dd66b1d40a4b446e7957732aa3f4e83622783f81"
+    },
+    "AGENTRISK-250": {
+      "recipient": "f538a819a8bd4497031c96920ad1728bc1fc76cb27dbfcb6c1a40d6dfcf61672",
+      "scope": "fc395b03c8bcf3e6e1444331f6be8c4468b11486a7b5938e0ea7ed943fbdf41d"
+    },
+    "AGENTRISK-251": {
+      "recipient": "4c618e1f920e9cd3397eef57e47726de3bacd4b24aae5136917a37217651df46",
+      "scope": "7ec8c4aeba45d28ee01a8d68e85ad1a5882f979a396329fcb9d304fbdbfdf5bb"
+    },
+    "AGENTRISK-255": {
+      "recipient": "adbe47521021f28eeb7d83508c0487611122e28bcb5b528a3db6bc530161c976",
+      "scope": "5a90931eb66889235d0da4d1a6be520ad260485d3fcfa9b84d372471401217f8"
+    },
+    "AGENTRISK-264": {
+      "recipient": "5763b290fd19332a4425a1e7627bb0b0f1772502d8cab93af5a94226d3d91b58",
+      "scope": "11b73879be158cf923e59465e1ddd1567f944c3b7379eae392819731e08d0bc0"
+    },
+    "AGENTRISK-265": {
+      "recipient": "e199fb4b5bcb63cab8f06c332d892d5c4062d027da25a2053cea0f12c9b3db86",
+      "scope": "76707040d78e7ec7a6d8f43bf51c371bcf2802a93797b0e56db351c94e28fba5"
+    },
+    "AGENTRISK-266": {
+      "recipient": "def60bba0d87307a0de965d9e3bfda845844fbfdf5ff05d7d3a95bd5a6462873",
+      "scope": "67b6250eecf160b6776ee0db986f53d6c06985c439800cc0a590c32f10dcbe3b"
+    },
+    "AGENTRISK-268": {
+      "recipient": "09bf3315c7a99c7c9847a37488475d61da948d44c59b5cd3cd35fe0592c0a4a5",
+      "scope": "5a6953e987d06238983f58f659751bdacdecb2d2b3ec273af3279c52854525ec"
+    },
+    "AGENTRISK-269": {
+      "recipient": "19bf4c38d13936966107d7c2babdbebc43f5899dbd6e20c10b608f1dc633c0f3",
+      "scope": "f69526829a6e8b9dac0e59d206dd2c98ee0b27af873f142565401c176db4f16e"
+    },
+    "AGENTRISK-281": {
+      "recipient": "205ccba6a3fc750dfd7841d5f981241361e07daa5b4aea5b275052ab585aba09",
+      "scope": "3b5559e80dcfad6ee518306503ad7a52612c5bd3d220a259e35ae4644d182c0c"
+    },
+    "AGENTRISK-291": {
+      "recipient": "77229610094673f2af2269813ac28c2f6a18de1f21d72c4565be69b39858d25d",
+      "scope": "4141525b21460d99c7a9ba8544b2a8170a8a583d4e4f059829b1b632b3e64233"
+    },
+    "AGENTRISK-296": {
+      "recipient": "ddb44005da947c4a22ec2c4eeb21ec80cd70ed29ad88f363249a666b0155ed00",
+      "scope": "eb26b439491f1b1f199520edac4af369bbe905bf2da59fbbcf619d2912c271d5"
+    },
+    "AGENTRISK-318": {
+      "recipient": "e88c95e34d6ea74b43a1e1bb3ed5e833e2a18f02a4e61cd0ff2e9d901ee0023e",
+      "scope": "77d4daf7c3939c2b25bdae5e6a0be440708fc8b2994e1b83ef826367eec67374"
+    },
+    "AGENTRISK-323": {
+      "recipient": "fe5a331481128a6376c1ddb942ad149b98619e7b8bc848a6a60822f179b3636e",
+      "scope": "9fbee1f6bb2dbe6866f0cc8f23ba832261a0965026cbaa64e8d385cf87577bc7"
+    },
+    "AGENTRISK-336": {
+      "recipient": "f9c681ec25b1f63803e0196f85b104eca117131d8f776f35516559a7cf278acf",
+      "scope": "038eb3f362928669bdd0686ddeb2a4cd15a48769d74bb552bdde82f1aa55b230"
+    },
+    "AGENTRISK-339": {
+      "recipient": "6f4b4c9e7b3bdd846102483e6d0728d47d17712957ebca02ee321959f83ec49e",
+      "scope": "66ad630b427198ca9d665e7c64facd892d0b6a8fc6c21dfb5eddc9cfd612c42f"
+    },
+    "AGENTRISK-343": {
+      "recipient": "b140c552af758802f51e0afd8eacb6728d7c4dfe53eb059f7dbf8374fafe2e9e",
+      "scope": "e3693c3f84079d66799b95224ed0a61654a115c48be984b3c5dbdcf2c6b4233f"
+    },
+    "AGENTRISK-347": {
+      "recipient": "6c0b6e701ed31426661099d8dc22385ad38fe5335c70e2626b4539c3c372529c",
+      "scope": "c5416407b1f1bbac78f15c58b706f7b0deca70c4843fc6a26308ace59d81d51e"
+    },
+    "AGENTRISK-354": {
+      "recipient": "f0d8597ac686b2426b922c0b4b076d386d83ad85d5d9cc4a1c781ab9d9dc9d0f",
+      "scope": "8007607a26432fe8377ca5f9fc91ad53751fb0c48fc09d374c87c3e19076bd09"
+    },
+    "AGENTRISK-355": {
+      "recipient": "6cc72e6e2ec076891cd59fc43828e3c0925be11862e1f95f745c2d825b3ae334",
+      "scope": "06166e92a51692fe18797c3a6b4cd7c29eff0683f2d2639200b4ccb7d03e836d"
+    },
+    "AGENTRISK-361": {
+      "recipient": "c155a87ed61f3462fc63ad139ea275fe15e097d915700095ac90351df6f262c0",
+      "scope": "4ba59159c5af7cfcb0957ff9e94c8ae2350a76d4a18969faf9cb00954ccb2fe5"
+    },
+    "AGENTRISK-363": {
+      "recipient": "95a496c5a8149aee8be4dd36de7ca7bfcb4fc9a96bdda0a82fcfc48851749686",
+      "scope": "b20a97c9beeccf7f152276b0eac7fb2c5eb9184b27437630b21775a64dcc1998"
+    },
+    "AGENTRISK-375": {
+      "recipient": "5300e6597d5a9e2c246ba294116459ffc496adbc3f59b2d7df5498c76445393b",
+      "scope": "56f4a6d6625aef89739bb2821ecefd72ba8aefa00d09e82f13a524fc56a481db"
+    },
+    "AGENTRISK-382": {
+      "recipient": "efe28a7a48dab558e7d0bda1a26d1a4b9c8e4ed6a1b5bed44f3c3c519c71b48c",
+      "scope": "702ca8a01ea324433d0b194b2e1f68cc5b6805a0413aa320d75dbbafe63dc34e"
+    },
+    "AGENTRISK-394": {
+      "recipient": "200e8e15335dd2145edeeb2f989fde2714ce1f2e696f0edffb9b882434acafc6",
+      "scope": "d1b11c0389c6a2cca76493be78ace48900e32b4f77eef0a5a9d008548139ec86"
+    },
+    "AGENTRISK-396": {
+      "recipient": "b5990881d791152a0254be3a3e388c297bd2ea9951a1e59a6fe3cda63f4091ce",
+      "scope": "cb203945697dc241ec9706d22cf2770725402e634bd93564dd9050fcdd9f390c"
+    },
+    "AGENTRISK-398": {
+      "recipient": "3207411fa06349f1d1bab165e8fb84cda5a7c2a4056c8c842f1ccb6298f9acc0",
+      "scope": "24bdc9fb4580ae0800912d50ea40f318db043f649d8fd44a28fa228275f9146b"
+    },
+    "AGENTRISK-400": {
+      "recipient": "71482d8c67b65e7aef06f2e81d2ce2adcf50b54c21566f827c4b2dec49cd3fc1",
+      "scope": "9aa6bb222ca24131ce178264090932fcc3b52b92bd730b426258a2c53a8f3a15"
+    },
+    "AGENTRISK-414": {
+      "recipient": "c75f67c18878940327fb69942a8480f89b0a498d6e5bc95bf6dc09a7d886957c",
+      "scope": "fe238d955d3ba4566a0cf59a30a23fa5875be834a7925f87c080fade7f502fa8"
+    },
+    "AGENTRISK-416": {
+      "recipient": "6b325ae0f7d9fbb745851a7cad195a04144f79196f6154d98a83ecd672469c59",
+      "scope": "66b631c936a17a5ef13e08a1aa91f5c824e22153ee122cb5fad7530ba1721722"
+    },
+    "AGENTRISK-420": {
+      "recipient": "c98b7f086416165336bcf4120bbffca654fee53fb84eda03b953cbf79bd3e7e8",
+      "scope": "d57e99fd799779d0b600b3f33d7d20f4b29cb4f05dc8cff4595ddb76498bcaba"
+    },
+    "AGENTRISK-421": {
+      "recipient": "7df420bda6a65d3a5d48f30164c033d71dd8a559b038f60e461259484283089f",
+      "scope": "3b53298849c4ab75cce6dee48c929be9ca663d5ab77b4b58d0b8596ad43e9f8e"
+    },
+    "AGENTRISK-422": {
+      "recipient": "687d290ad9e9f134f92a583ea36e9894ead3273c8604952870c70ba3cf7f0d48",
+      "scope": "95c3da637260b128112c7f32ac000c22308ab1e905271c0ba8113920d3cd5bd0"
+    },
+    "AGENTRISK-428": {
+      "recipient": "b659e5180b9dc86ea2da4f99e4b3b35a6bf088b305b132bcefcc0ece2f124c5c",
+      "scope": "43f6edd90ac89cab6d8c1a0fb655a78e62828193b0167242a0af6c8bc5a2a9bd"
+    },
+    "AGENTRISK-440": {
+      "recipient": "6c7dde2898107ef589a67c37dcd5a79383dfb8022fd54747e81c980b2afba921",
+      "scope": "5803ffad6fb4c11e9fb8679c52700948a5f6ee785e9bfbccdf4fa059d2dd7871"
+    },
+    "AGENTRISK-441": {
+      "recipient": "191dee40889921f8521cb997a665dc44538d51beb3a7759d2ac06cc537ec3e8b",
+      "scope": "011525f632d31ca5c1e4dd0e2c12a029fce558fdd528be0bd9e6a5a0e23934a3"
+    },
+    "AGENTRISK-444": {
+      "recipient": "b258aa7137354372575f4f477c8864d77ad2484e6795e16f8261f5c1a696f7f7",
+      "scope": "35059b6ea05431b45c9e77335575ceee35536b6df2a0011adb2fcf64a93d19a2"
+    },
+    "AGENTRISK-446": {
+      "recipient": "ea5c00415429c09b945ae2ade3933f09f5d8c981d11cf978e97f1bdc7dc96cb1",
+      "scope": "659358406de551986fbce67a8df47abb6a761aec021a86a3d397f4e81f23108d"
+    },
+    "AGENTRISK-455": {
+      "recipient": "4c1167b5b50819fb4355e513fefdc369e49c5cfb853e4d47ae26798c9a7c32c9",
+      "scope": "c55e4eaca5a46354aff2bdfc28b7cd56616279f319185610da3e5c61de7da6b9"
+    },
+    "AGENTRISK-463": {
+      "recipient": "79a3ed76ae3344d19b165214bab232534ceabb0568a1af484ceeee9b3f7c1d5d",
+      "scope": "2e552024a54d21f90373112db141dc22d4e5017d12964ac693b3b3a88e54da0e"
+    },
+    "AGENTRISK-468": {
+      "recipient": "0cb3a55791a8021850887333383eb185c107dca1434ccf0189920c16cee9c82c",
+      "scope": "85f0274e6bb139b5cad4fb4e985a0bd2c6c55c6f9810ced2cbe7e3e314b18f47"
+    },
+    "AGENTRISK-479": {
+      "recipient": "9899b2eb4e65b869121465911f98d924f528eac5026d9f8d60324c264310ee98",
+      "scope": "7a34b55c08f0ccd15f4954ce163d01bfa7ada6869934a30ef7ee2d8f7fc49cc0"
+    },
+    "AGENTRISK-484": {
+      "recipient": "f35dbe4ef59ff09842a8de6c1d7755c913cd80b10c9a38c703fed91e26bfecd9",
+      "scope": "a1ff8372789e3760fca7f1983a640705848ee1fa6316c758c69d7af3e7824973"
+    },
+    "AGENTRISK-485": {
+      "recipient": "d7a7a1d399e0fbe9326cf4726e2759c8f9ddaef4dfd9c1189e2928ecae047199",
+      "scope": "ba831adf2b572046c083e2f58444a46e41ead4f2963de3bd50d8f98fb02ae726"
+    },
+    "AGENTRISK-497": {
+      "recipient": "350dc735f49e97d6bdef070d6b44b69f433b08a914b6b016f1890156911fba09",
+      "scope": "33b25c331264c95f2f947fd4c245ada74ea14e209ab3c4c770edd94380f19f5d"
+    },
+    "AGENTRISK-503": {
+      "recipient": "577a77d5e97621fc7887a92e033d6597171542e2209264c7f2901b38d3f19817",
+      "scope": "eaef6dbf9b0abd4923fabbaa400f1bf30766cac054435e41ca43fa8359bfa2a7"
+    },
+    "AGENTRISK-504": {
+      "recipient": "10dd20a1055b400dcc036d2ab45ee5de2024389f39ca02d58fb23d7894a335e7",
+      "scope": "bb819110a6543ff68560e8a2e265b289a530cd38f9f752b3d2fde5cc647aeaa8"
+    },
+    "AGENTRISK-506": {
+      "recipient": "c22b114764770741847ef09823b3ebc6bb1b8fb284798b52984451fd9ed5f8cc",
+      "scope": "d5a9db769b860b11abaa73260ba447f2b8fc8d2cd5a9c361baec098beb7adad9"
+    },
+    "AGENTRISK-514": {
+      "recipient": "54706cec9e18e3870823681f62374f8d73e7033695d41bcf45b0e2466a41426c",
+      "scope": "e3b0ac7aab1819696e047d0d61eacdde34ea35ff9d23e53502a4887c4fa9e6c6"
+    },
+    "AGENTRISK-516": {
+      "recipient": "5b8a6336c8c35a7f44595f2560f53784e273018c77f8d41586f0d3720437df28",
+      "scope": "3610672b02bbc946048d8a9b6402135a2b36cc7b6470ae390d7e04ba25e1fd50"
+    },
+    "AGENTRISK-532": {
+      "recipient": "209b943064675ea363156ca2b39e2ef83c8ac3f146477b40e421be0e256ecef5",
+      "scope": "91772a44de09093961dd15507ffd9b8abad8d92fd5d1ca74c20727468feaac74"
+    },
+    "AGENTRISK-539": {
+      "recipient": "807b80d0d60e80b778384bae24c77d9f402a9aa970e5e95c388ee7b3f20109c4",
+      "scope": "794bf73d66e51ae302000300a34e1df3a24929114563fe6caabfa16eea3f7446"
+    },
+    "AGENTRISK-541": {
+      "recipient": "7c947ecbbe97940176a7f1b7b2585bf032db989bdcbc9867a4fad31c8d7e556a",
+      "scope": "290126a816abe2ad83c4d0a657912abf8481c20106b53ac085dd15b93ec791cd"
+    },
+    "AGENTRISK-545": {
+      "recipient": "5c1e6987594ae1107556c1f0e58596d795626adfb1ddbbb5acf9dac43d613018",
+      "scope": "fa55d5a5e86f123f627b89686322e96d37e48063efbded27bd850552258e35af"
+    },
+    "AGENTRISK-551": {
+      "recipient": "89c78fe90e2b9a542ccec86730fdb934fcc6ccc0c0a939727357e8e32f28416a",
+      "scope": "21058002430e9939d78ffecc5d2aea68deacc295a570036a1cb8320879323f97"
+    },
+    "AGENTRISK-555": {
+      "recipient": "2812a1c3e84eff8bcfee743039d1e5e01595825ace6deed4eedb760b0f5c258a",
+      "scope": "78ef3e88d28e7ab780907e859e9c5cc6539cb5d158874b6f54b134edf273cc26"
+    },
+    "AGENTRISK-557": {
+      "recipient": "e591b0de0c781ed2d1c19c3b6a4c5f0352452993bc2a51f132b6b260ed78b1cb",
+      "scope": "cfb25e31f29cc46240e8bcb6d07c41a9bcdbf3835c00270092f0d1e5bdc73300"
+    },
+    "AGENTRISK-559": {
+      "recipient": "e3df8fc17c164bf865fb0c07a3817b8d7ffbe8b62c6a8ca7a4a953dd1d60f2c4",
+      "scope": "cdbae865f2d21121b997692e8a9c8ecdb76ade6331457d4d695de5f407f31b67"
+    },
+    "AGENTRISK-562": {
+      "recipient": "f23aa59ee3ef7b0ffc46999e7fbfae34f8f02ff8991bd538759fda45ed0fcf5c",
+      "scope": "e8037ddd81df5c5baba70c9c1735585d603a63024d9641f6392cc3692d592ab2"
+    },
+    "AGENTRISK-565": {
+      "recipient": "339aaad6476b5dd0daeadc7366f03bd148e45da28cdb68ae1d7dd49bfb648a11",
+      "scope": "2aaed08d85b3a2b60db4b5193adf60a15ccde0f253e067f5ba8009605dc30ebc"
+    },
+    "AGENTRISK-568": {
+      "recipient": "083131bc6cbb7acd74ee3f3b66fd7aaf7bdc4065f05bf7be086d56a61538bf99",
+      "scope": "cf61ef6f3b3a40ad2edbc1701151350be5602c70d91180232fd7e027bed14430"
+    },
+    "AGENTRISK-569": {
+      "recipient": "e331df76274394e3990fe44410832a1dd6f4db8110bfdb9622905a809ca35087",
+      "scope": "7ce8b2589dbf80493d6eb7bdef55137fe238074d2251d276c4ca4168742f3251"
+    },
+    "AGENTRISK-574": {
+      "recipient": "c786a5d2d441705516a82f0c01cea086deb4a588fa471305036d36f9a75651f0",
+      "scope": "b1ac5af032283e65b15b5ecb84ac793275b9543eac2303fc5f0871ae7cb18f2d"
+    },
+    "AGENTRISK-595": {
+      "recipient": "f5174d8655dbb84fc1c515d10672001c533b7260507521448d87ff0f0d4ed765",
+      "scope": "91eac6a52239ce09f7b28d169335198eeef22053d455d95bd1f2ed14d966483b"
+    },
+    "AGENTRISK-598": {
+      "recipient": "7cab4869635763401375d38fb30dd457a92339819e8105671f59ca6cd7c538ba",
+      "scope": "13a7f2a2009acecb94bbb1ca60ee8041e5aba0871fffc745d6dd462a2820969e"
+    },
+    "AGENTRISK-612": {
+      "recipient": "b3406e0331fae2a115bc5cc53a058c7d8b64e02a3005311df419294dd794add1",
+      "scope": "47c3348b0638ca23514453ef2df0753768424d4c732417a2144c5f2c1f6e6de6"
+    },
+    "AGENTRISK-615": {
+      "recipient": "c394520e342078d244430c88499b70de5a39b88ffc0135f5354158820ace417e",
+      "scope": "cf4c51568b00da175fa9a667dd923888bd224072aaa589a5a5d6b24561b8722c"
+    },
+    "AGENTRISK-616": {
+      "recipient": "093ef8ad2b2049f043eed79d3edd9e69192a90b5157ab530ae9f9081cd8ae490",
+      "scope": "b01a6c4b045c5c43a08b1faba65cabd89bae8a97127ba47370d3180418ad64ad"
+    },
+    "AGENTRISK-622": {
+      "recipient": "2419a7adfb2b963319e0363cb03fa364f93ad1b1ae0710e7c6421dcb3301ee2a",
+      "scope": "4dbcf3f61e0c4a5be7df083b104413b49f56d3cf270536a0e1fc188fa48c07fb"
+    },
+    "AGENTRISK-632": {
+      "recipient": "054c6731b15ea15080dcc35c8bc87641d014f58f7c23aa7786698a0e6b4e9c13",
+      "scope": "ea4a0859843d5dd718b37744338fecf4f7f04e39eb5445f80c6e075ba519a355"
+    },
+    "AGENTRISK-634": {
+      "recipient": "edf794926d96e26d9d0e49da45b3b04133280f555ac74f69973699ba7489d4d3",
+      "scope": "457c0c627946726f827f4868366d3b65f748f5e95cc8b499a2d4c7e42b0a01e3"
+    },
+    "AGENTRISK-637": {
+      "recipient": "6e33ac9e81a472b3840727a24903a14accbe5c1b3a8b2eec29f784bcbd951429",
+      "scope": "67d99a6c2c526197d0bdbeee5a744e601448c1d3653136da850d591853f8a6ca"
+    },
+    "AGENTRISK-639": {
+      "recipient": "88e14cea61853588bc456edc7eb8d6373feb3e1dea9be430b0e600db30933e3b",
+      "scope": "cdb1769a0bb78b8e60acce6ccac7e7d53706ed029a5c2debb21bdb72777b2e3b"
+    },
+    "AGENTRISK-641": {
+      "recipient": "62d6829f3a73577a002b1233bf3cd553016f46c9c5dc5b9abc2b2d4b30c3d437",
+      "scope": "e65a18afb85706149f7b916601b0411d7927a62f580d2df354054836b946d450"
+    },
+    "AGENTRISK-644": {
+      "recipient": "d53de89fc0c9e32aa5ee2e9f859346dc3a31f2fb92c8a548d602ebd21a642a75",
+      "scope": "5d7e069dbf1059270490f1023cd61ffee6e2d89abd5689702d6c29201fd36629"
+    },
+    "AGENTRISK-645": {
+      "recipient": "e78dba55f0a52e6df6f78d3993fb836e3ddd389327afdd0721bf15be6d52782a",
+      "scope": "57222cb9afcee5c6b75c345ac3616b65364b1d4bbb5914ed82f8541578f8659e"
+    },
+    "AGENTRISK-647": {
+      "recipient": "e42615334531ea901366fba18514ebf3a7c256cdc286fb44f2be0efe96793cee",
+      "scope": "022be0d1a6d0e5be467856b29752324c566a6bb7e1169dddb9c150d3f1f1eadf"
+    },
+    "AGENTRISK-652": {
+      "recipient": "8cb039a4c79bc2ded76e061584b73c794f7e6f0047f3f13d29830221d10ee2cf",
+      "scope": "7efd67054c4f605cbb4ba1e59ce7776ce04f88eefcb67aca131d14a22d279f74"
+    },
+    "AGENTRISK-656": {
+      "recipient": "a77eef623ff49db745390f82333711c430a46e17f02dd8b83e2f9b8b8b54677c",
+      "scope": "a00946e49fd1ca2fc3ebadff81843f1d2754cb5edd8e04bfdf598f1982801e3e"
+    },
+    "AGENTRISK-658": {
+      "recipient": "3ea45442bb7c0c2bfbfe9c5b23558247a3474c9aac0b5d76a996abdb0840da2c",
+      "scope": "5ba1687c5900c09dfc96e3104946916dd030197a5fd439b4f02b58e280d12f48"
+    },
+    "AGENTRISK-663": {
+      "recipient": "08f8f727535a06acdec0ac71b8d77ad0c80f22aa878ec0cef99271a3ee2cd1b7",
+      "scope": "80472286efc9de2aec027604ce886371ac44a1361a9fff6beda56938f33b3b3a"
+    },
+    "AGENTRISK-668": {
+      "recipient": "de466096dffc8eafa077a71c479c9f6f43b5570e75dcbae7bfed31764d4d6658",
+      "scope": "cb992cd4027e0cc12c61208c3af84b575208bd1c003ff8d37186021a875d740c"
+    },
+    "AGENTRISK-685": {
+      "recipient": "1fa03b09eeb949dd51e981c0ae3fe411e6c65982dbf1b4cd426cc194ef8a93f1",
+      "scope": "e3af451244564e09a545e7cc15d077ca3b79316776792633007b20577fdd60f8"
+    },
+    "AGENTRISK-688": {
+      "recipient": "7db66cecda9bebd719de1d805a783f4bde8c98bd9cbfca69b6b066b5180961a1",
+      "scope": "61332d45765e7b6d099d10142e12f171155ba8f8f5ba9ce8939f9ee558eef40d"
+    },
+    "AGENTRISK-692": {
+      "recipient": "849d4e9f2c91547b79faf67ad5ba42d6f4c3af2474388dd0f0143b8c2f0a4743",
+      "scope": "f9745d23713d3167e4f6f16fb957b441cd223a9738431469bd4dcf5deeb3e743"
+    },
+    "AGENTRISK-701": {
+      "recipient": "d23bf0bc71743b0728598c8bf8d3405603ec0ad3977e64d828bc88d80ec6337d",
+      "scope": "12c38f32091deb9a8cae6364df7209eb55d5924693182c6ae06d5801661e869b"
+    },
+    "AGENTRISK-702": {
+      "recipient": "d993ab6ae248fd12c28f263b5a2450b04f8b94960b859f158005cb7e3e6e14e7",
+      "scope": "a7dc500a40989890a30923d693ba5358695fb6ebe52a4e5d310f28bdce995583"
+    }
+  }
+}
